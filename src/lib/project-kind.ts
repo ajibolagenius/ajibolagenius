@@ -39,6 +39,9 @@ export const PROJECT_KINDS = {
 /** Kinds that live on /projects. Sandbox has its own surface. */
 export const LISTED_KINDS: ProjectKind[] = ["client", "side"];
 
+/** Kinds that make up the CommonGround Work set. */
+export const WORK_KINDS: ProjectKind[] = ["client", "side", "sandbox"];
+
 /**
  * Unknown kinds fall back to `client`, mirroring the previous inline ternary
  * so a typo'd value in the (unconstrained, free-text) column degrades exactly

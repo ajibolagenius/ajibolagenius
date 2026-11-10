@@ -7,13 +7,13 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
-import type { Project } from "@/types/project";
+import type { Project, ProjectFact } from "@/types/project";
 import type { ProjectFieldOptions } from "@/lib/project-options";
 import type { ActionResult } from "@/lib/action-result";
 import { toast } from "@/lib/toast";
 import { TagInput } from "@/components/admin/tag-input";
 import { ScreenshotsInput } from "@/components/admin/screenshots-input";
-import { splitList } from "@/lib/project-kind";
+import { splitList, WORK_KINDS } from "@/lib/project-kind";
 
 type Draft = Record<string, string>;
 
@@ -68,6 +68,11 @@ function Datalist({ id, options }: { id: string; options: string[] }) {
   );
 }
 
+function FieldError({ error }: { error?: string }) {
+  if (!error) return null;
+  return <span className="text-xs text-accent mt-0.5">{error}</span>;
+}
+
 export function ProjectForm({
   project,
   action,
@@ -102,6 +107,18 @@ export function ProjectForm({
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isSandbox = kind === "sandbox";
   const [pending, startTransition] = useTransition();
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const initialFacts: ProjectFact[] = (() => {
+    if (draft?.facts) {
+      try {
+        const parsed = JSON.parse(draft.facts);
+        if (Array.isArray(parsed)) return parsed;
+      } catch {}
+    }
+    return project?.facts ?? [];
+  })();
+  const [facts, setFacts] = useState<ProjectFact[]>(initialFacts);
 
   const handleFormChange = () => {
     if (!draftKey || project || !formRef.current) return;
@@ -134,9 +151,20 @@ export function ProjectForm({
 
     startTransition(async () => {
       try {
+        setFieldErrors({});
         const result = await action(formData);
         // A result that resolves at all is a failure — success redirects.
         if (result && !result.ok) {
+          if (result.fieldErrors) {
+            setFieldErrors(result.fieldErrors);
+            const firstKey = Object.keys(result.fieldErrors)[0];
+            const el = formRef.current?.elements.namedItem(firstKey) as
+              | HTMLElement
+              | null;
+            if (el && typeof el.focus === "function") {
+              el.focus();
+            }
+          }
           toast.error(
             project ? "Couldn't save project" : "Couldn't create project",
             { description: result.message },
@@ -169,6 +197,7 @@ export function ProjectForm({
             defaultValue={draftField(draft, "name", project?.name)}
             className={inputClass}
           />
+          <FieldError error={fieldErrors.name} />
         </label>
         <label className={labelClass}>
           Slug
@@ -178,6 +207,7 @@ export function ProjectForm({
             defaultValue={draftField(draft, "slug", project?.slug)}
             className={inputClass}
           />
+          <FieldError error={fieldErrors.slug} />
         </label>
         <label className={labelClass}>
           Kind
@@ -191,6 +221,7 @@ export function ProjectForm({
             <option value="side">Side project</option>
             <option value="sandbox">Sandbox</option>
           </select>
+          <FieldError error={fieldErrors.kind} />
         </label>
         <label className={labelClass}>
           Status
@@ -203,6 +234,46 @@ export function ProjectForm({
             <option value="in-progress">In progress</option>
             <option value="archived">Archived</option>
           </select>
+          <FieldError error={fieldErrors.status} />
+        </label>
+        <label className={labelClass}>
+          Date (Month / Year)
+          <input
+            type="month"
+            name="date"
+            required
+            defaultValue={draftField(
+              draft,
+              "date",
+              project?.date ? project.date.slice(0, 7) : undefined,
+            )}
+            className={inputClass}
+          />
+          <FieldError error={fieldErrors.date} />
+        </label>
+        <label className={labelClass}>
+          Sector
+          <input
+            name="sector"
+            required={WORK_KINDS.includes(kind as (typeof WORK_KINDS)[number])}
+            maxLength={40}
+            defaultValue={draftField(draft, "sector", project?.sector)}
+            className={inputClass}
+            placeholder="e.g. Fintech, Mobility"
+          />
+          <FieldError error={fieldErrors.sector} />
+        </label>
+        <label className={labelClass}>
+          Service
+          <input
+            name="service"
+            required={WORK_KINDS.includes(kind as (typeof WORK_KINDS)[number])}
+            maxLength={40}
+            defaultValue={draftField(draft, "service", project?.service)}
+            className={inputClass}
+            placeholder="e.g. Full Stack, Design System"
+          />
+          <FieldError error={fieldErrors.service} />
         </label>
         {isSandbox ? (
           <p className="col-span-2 text-xs text-neutral-500">
@@ -228,6 +299,7 @@ export function ProjectForm({
               <option value="mood">Anonymous Mood Sandbox (Rant)</option>
               <option value="bookmark">Bookmark Manager Simulator (mark_me)</option>
             </select>
+            <FieldError error={fieldErrors.showcase_type} />
           </label>
         )}
         <label className={labelClass}>
@@ -239,6 +311,7 @@ export function ProjectForm({
             className={inputClass}
           />
           <Datalist id="label-options" options={options.labels} />
+          <FieldError error={fieldErrors.label} />
         </label>
         <label className={labelClass}>
           Type
@@ -249,16 +322,7 @@ export function ProjectForm({
             className={inputClass}
           />
           <Datalist id="type-options" options={options.types} />
-        </label>
-        <label className={labelClass}>
-          Year
-          <input
-            name="year"
-            defaultValue={draftField(draft, "year", project?.year)}
-            list="year-options"
-            className={inputClass}
-          />
-          <Datalist id="year-options" options={options.years} />
+          <FieldError error={fieldErrors.type} />
         </label>
         <label className={labelClass}>
           Role
@@ -269,6 +333,7 @@ export function ProjectForm({
             className={inputClass}
           />
           <Datalist id="role-options" options={options.roles} />
+          <FieldError error={fieldErrors.role_title} />
         </label>
         <label className={labelClass}>
           Duration
@@ -279,6 +344,7 @@ export function ProjectForm({
             className={inputClass}
           />
           <Datalist id="duration-options" options={options.durations} />
+          <FieldError error={fieldErrors.duration} />
         </label>
         <label className={labelClass}>
           Live URL
@@ -287,6 +353,7 @@ export function ProjectForm({
             defaultValue={draftField(draft, "live_url", project?.live_url ?? "#")}
             className={inputClass}
           />
+          <FieldError error={fieldErrors.live_url} />
         </label>
         <label className={labelClass}>
           GitHub URL
@@ -295,7 +362,106 @@ export function ProjectForm({
             defaultValue={draftField(draft, "github_url", project?.github_url ?? "#")}
             className={inputClass}
           />
+          <FieldError error={fieldErrors.github_url} />
         </label>
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-md border border-neutral-200 p-4 dark:border-neutral-800">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Case study facts (max 8)</span>
+          <button
+            type="button"
+            disabled={facts.length >= 8}
+            onClick={() => {
+              if (facts.length < 8) {
+                setFacts([...facts, { label: "", value: "" }]);
+              }
+            }}
+            className="text-xs font-medium text-accent hover:underline disabled:opacity-40"
+          >
+            + Add fact
+          </button>
+        </div>
+        <FieldError error={fieldErrors.facts} />
+        <input type="hidden" name="facts" value={JSON.stringify(facts)} />
+        {facts.length === 0 ? (
+          <p className="text-xs text-neutral-500">No facts added yet.</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {facts.map((fact, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="Label (e.g. Platform)"
+                  maxLength={40}
+                  value={fact.label}
+                  onChange={(e) => {
+                    const next = [...facts];
+                    next[index] = { ...next[index], label: e.target.value };
+                    setFacts(next);
+                  }}
+                  className={`w-1/3 ${inputClass}`}
+                />
+                <input
+                  type="text"
+                  placeholder="Value (e.g. iOS & Web)"
+                  maxLength={120}
+                  value={fact.value}
+                  onChange={(e) => {
+                    const next = [...facts];
+                    next[index] = { ...next[index], value: e.target.value };
+                    setFacts(next);
+                  }}
+                  className={`flex-1 ${inputClass}`}
+                />
+                <button
+                  type="button"
+                  title="Move up"
+                  disabled={index === 0}
+                  onClick={() => {
+                    if (index > 0) {
+                      const next = [...facts];
+                      const temp = next[index - 1];
+                      next[index - 1] = next[index];
+                      next[index] = temp;
+                      setFacts(next);
+                    }
+                  }}
+                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30 dark:hover:bg-neutral-800"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  title="Move down"
+                  disabled={index === facts.length - 1}
+                  onClick={() => {
+                    if (index < facts.length - 1) {
+                      const next = [...facts];
+                      const temp = next[index + 1];
+                      next[index + 1] = next[index];
+                      next[index] = temp;
+                      setFacts(next);
+                    }
+                  }}
+                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30 dark:hover:bg-neutral-800"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  title="Remove fact"
+                  onClick={() => {
+                    setFacts(facts.filter((_, i) => i !== index));
+                  }}
+                  className="px-2.5 py-1 text-xs text-red-500 border rounded hover:bg-red-50 dark:hover:bg-red-950/30"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <label className={labelClass}>
@@ -312,6 +478,7 @@ export function ProjectForm({
           placeholder="e.g. E-commerce, Marketplace"
           suggestions={options.categories}
         />
+        <FieldError error={fieldErrors.category} />
       </label>
 
       <label className={labelClass}>
@@ -322,6 +489,7 @@ export function ProjectForm({
           defaultValue={draftField(draft, "description", project?.description)}
           className={inputClass}
         />
+        <FieldError error={fieldErrors.description} />
       </label>
 
       <label className={labelClass}>
@@ -332,6 +500,7 @@ export function ProjectForm({
           defaultValue={draftField(draft, "problem", project?.problem)}
           className={inputClass}
         />
+        <FieldError error={fieldErrors.problem} />
       </label>
 
       <label className={labelClass}>
@@ -342,6 +511,7 @@ export function ProjectForm({
           defaultValue={draftField(draft, "solution", project?.solution)}
           className={inputClass}
         />
+        <FieldError error={fieldErrors.solution} />
       </label>
 
       <label className={labelClass}>
@@ -352,6 +522,7 @@ export function ProjectForm({
           defaultValue={draftField(draft, "outcome", project?.outcome)}
           className={inputClass}
         />
+        <FieldError error={fieldErrors.outcome} />
       </label>
 
       <label className={labelClass}>
@@ -361,6 +532,7 @@ export function ProjectForm({
           defaultValue={draftList(draft, "tags", project?.tags)}
           placeholder="e.g. Next.js, Supabase"
         />
+        <FieldError error={fieldErrors.tags} />
       </label>
 
       <label className={labelClass}>
@@ -374,6 +546,7 @@ export function ProjectForm({
           )}
           placeholder="e.g. React, Node.js"
         />
+        <FieldError error={fieldErrors.tech_details} />
       </label>
 
       <label className={labelClass}>
@@ -382,6 +555,7 @@ export function ProjectForm({
           name="screenshots"
           defaultValue={draftList(draft, "screenshots", project?.screenshots)}
         />
+        <FieldError error={fieldErrors.screenshots} />
       </label>
 
       <label className="flex items-center gap-2 text-sm font-medium">

@@ -6,10 +6,20 @@ interface ContactMessage {
   id: string;
   name: string;
   email: string;
+  phone?: string | null;
+  reason?: string | null;
   message: string;
   read: boolean;
   created_at: string;
 }
+
+const REASON_LABELS: Record<string, string> = {
+  "full-time": "Full time role",
+  freelance: "Freelance project",
+  collaboration: "Collaboration",
+  mentoring: "Mentoring or teaching",
+  other: "Something else",
+};
 
 export default async function AdminMessagesPage() {
   const supabase = await createClient();
@@ -50,12 +60,24 @@ export default async function AdminMessagesPage() {
                     </span>
                   )}
                 </p>
-                <a
-                  href={`mailto:${msg.email}`}
-                  className="break-all text-sm text-ink/60 underline"
-                >
-                  {msg.email}
-                </a>
+                <div className="flex flex-wrap items-center gap-x-3 text-sm text-ink/60">
+                  <a
+                    href={`mailto:${msg.email}`}
+                    className="break-all underline"
+                  >
+                    {msg.email}
+                  </a>
+                  {msg.phone && (
+                    <a href={`tel:${msg.phone}`} className="underline">
+                      {msg.phone}
+                    </a>
+                  )}
+                  {msg.reason && (
+                    <span className="rounded bg-ink/5 px-1.5 py-0.5 text-xs text-ink/80 dark:bg-ink/10">
+                      {REASON_LABELS[msg.reason] ?? msg.reason}
+                    </span>
+                  )}
+                </div>
               </div>
               <p className="whitespace-nowrap text-xs text-ink/40">
                 {new Date(msg.created_at).toLocaleString()}

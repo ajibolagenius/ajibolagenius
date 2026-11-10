@@ -13,10 +13,15 @@ export type ActionResult = {
   ok: boolean;
   /** Shown verbatim in a toast, so write it for a reader, not a log. */
   message: string;
+  fieldErrors?: Record<string, string>;
 };
 
 export const ok = (message: string): ActionResult => ({ ok: true, message });
-export const failed = (message: string): ActionResult => ({
+export const failed = (
+  message: string,
+  fieldErrors?: Record<string, string>,
+): ActionResult => ({
   ok: false,
   message,
+  ...(fieldErrors ? { fieldErrors } : {}),
 });

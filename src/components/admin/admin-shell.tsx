@@ -17,7 +17,6 @@ import {
   List,
   Password,
   Plus,
-  Quotes,
   SignOut,
   SquaresFour,
   Translate,
@@ -29,7 +28,6 @@ import { signOut } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
 import posthog from "posthog-js";
 import { setOwnerFlag } from "@/lib/analytics";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 const posthogConfigured = Boolean(
   process.env.NEXT_PUBLIC_POSTHOG_KEY && process.env.NEXT_PUBLIC_POSTHOG_HOST,
@@ -42,8 +40,6 @@ const RESOURCE_ICONS: Record<string, Icon> = {
   education: GraduationCap,
   certifications: Certificate,
   languages: Translate,
-  sections: SquaresFour,
-  recommendations: Quotes,
   notes: Article,
 };
 
@@ -133,7 +129,6 @@ export function AdminShell({
           Admin Console
         </Link>
         <div className="flex items-center gap-1">
-          <ThemeToggle />
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -241,7 +236,6 @@ export function AdminShell({
         <Link href="/admin" className="text-sm font-semibold tracking-wide">
           Admin Console
         </Link>
-        <ThemeToggle />
       </header>
 
       {/* Drawer overlay (mobile) */}

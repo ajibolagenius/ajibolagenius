@@ -9,16 +9,121 @@ import { failed, ok, type ActionResult } from "@/lib/action-result";
 import type { ProjectInput } from "@/types/project";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { splitList } from "@/lib/project-kind";
+import { splitList, WORK_KINDS } from "@/lib/project-kind";
+import { z } from "zod";
 
 const MAX_SCREENSHOT_WIDTH = 1920;
 const SCREENSHOT_QUALITY = 80;
+
+const projectFactSchema = z.object({
+  label: z
+    .string()
+    .trim()
+    .min(1, "Label is required")
+    .max(40, "Label must be 40 characters or less"),
+  value: z
+    .string()
+    .trim()
+    .min(1, "Value is required")
+    .max(120, "Value must be 120 characters or less"),
+});
+
+const projectValidationSchema = z
+  .object({
+    slug: z.string().trim().min(1, "Slug is required"),
+    name: z.string().trim().min(1, "Name is required"),
+    category: z.string().trim(),
+    label: z.string().trim(),
+    description: z.string().trim(),
+    kind: z.string().trim(),
+    status: z.string().trim(),
+    tags: z.array(z.string()),
+    type: z.string().trim(),
+    featured: z.boolean(),
+    live_url: z.string().trim(),
+    github_url: z.string().trim(),
+    problem: z.string().trim(),
+    solution: z.string().trim(),
+    outcome: z.string().trim(),
+    role_title: z.string().trim(),
+    duration: z.string().trim(),
+    date: z
+      .string()
+      .trim()
+      .min(1, "Date is required")
+      .refine(
+        (val) => /^\d{4}-\d{2}(-\d{2})?$/.test(val),
+        "Month/year format must be YYYY-MM",
+      ),
+    sector: z.string().trim().max(40, "Sector must be 40 characters or less"),
+    service: z.string().trim().max(40, "Service must be 40 characters or less"),
+    facts: z.array(projectFactSchema).max(8, "Cannot exceed 8 facts"),
+    tech_details: z.array(
+      z.object({
+        name: z.string(),
+        category: z.string().optional(),
+      }),
+    ),
+    screenshots: z.array(z.string()),
+    showcase_type: z.string().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (WORK_KINDS.includes(data.kind as (typeof WORK_KINDS)[number])) {
+      if (!data.sector) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["sector"],
+          message: "Sector is required for client, side, and sandbox projects",
+        });
+      }
+      if (!data.service) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["service"],
+          message: "Service is required for client, side, and sandbox projects",
+        });
+      }
+    }
+  });
 
 function parseListField(value: FormDataEntryValue | null): string[] {
   return splitList(value === null ? null : String(value));
 }
 
+function parseFacts(
+  value: FormDataEntryValue | null,
+): { label: string; value: string }[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(String(value));
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((item: unknown) => {
+          const f = item as Record<string, unknown> | null;
+          return {
+            label: String(f?.label ?? "").trim(),
+            value: String(f?.value ?? "").trim(),
+          };
+        })
+        .filter((item) => item.label.length > 0 || item.value.length > 0);
+    }
+  } catch {
+    // ignore JSON parse error
+  }
+  return [];
+}
+
 function projectInputFromForm(formData: FormData): ProjectInput {
+  const rawDate = String(formData.get("date") ?? "").trim();
+  let normalizedDate = rawDate;
+  if (/^\d{4}-\d{2}$/.test(rawDate)) {
+    normalizedDate = `${rawDate}-01`;
+  }
+  const dateObj = new Date(normalizedDate);
+  const derivedYear = !isNaN(dateObj.getTime())
+    ? String(dateObj.getUTCFullYear())
+    : String(new Date().getUTCFullYear());
+
   return {
     slug: String(formData.get("slug") ?? "").trim(),
     name: String(formData.get("name") ?? "").trim(),
@@ -37,7 +142,11 @@ function projectInputFromForm(formData: FormData): ProjectInput {
     outcome: String(formData.get("outcome") ?? "").trim(),
     role_title: String(formData.get("role_title") ?? "").trim(),
     duration: String(formData.get("duration") ?? "").trim(),
-    year: String(formData.get("year") ?? "").trim(),
+    year: derivedYear,
+    date: normalizedDate,
+    sector: String(formData.get("sector") ?? "").trim(),
+    service: String(formData.get("service") ?? "").trim(),
+    facts: parseFacts(formData.get("facts")),
     tech_details: parseListField(formData.get("tech_details")).map((name) => ({
       name,
     })),
@@ -48,29 +157,33 @@ function projectInputFromForm(formData: FormData): ProjectInput {
 
 /**
  * Purge every surface that renders project data.
- *
- * `/` and `/cv` were previously never revalidated on a project mutation, so
- * publishing a featured project didn't reach the homepage reel (and un-
- * featuring one left it visible) until the 60s window lapsed.
- *
- * Pass every slug the project has been known by — on a slug change or a
- * delete, the OLD detail path also has to be purged or it keeps serving from
- * cache.
- *
- * `/licenses` and the `[slug]` page-level purges are here because the sidebar
- * shows a total project count on every page: creating or deleting one project
- * changes a number rendered site-wide, not just on that project's own routes.
  */
 function revalidateProjectSurfaces(...slugs: (string | null | undefined)[]) {
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidatePath("/work");
+  revalidatePath("/work/[slug]", "page");
+  revalidatePath("/about");
+  revalidatePath("/contact");
+  revalidatePath("/privacy");
+  revalidatePath("/licenses");
+  // Temporary surfaces while migrating:
   revalidatePath("/cv");
   revalidatePath("/projects");
   revalidatePath("/sandbox");
-  revalidatePath("/licenses");
   revalidatePath("/projects/[slug]", "page");
   revalidatePath("/sandbox/[slug]", "page");
+  // OG card routes:
+  revalidatePath("/opengraph-image");
+  revalidatePath("/work/opengraph-image");
+  revalidatePath("/notes/opengraph-image");
+  revalidatePath("/about/opengraph-image");
+  revalidatePath("/contact/opengraph-image");
+  revalidatePath("/privacy/opengraph-image");
+  revalidatePath("/licenses/opengraph-image");
   for (const slug of new Set(slugs.filter(Boolean))) {
+    revalidatePath(`/work/${slug}`);
+    revalidatePath(`/work/${slug}/opengraph-image`);
     revalidatePath(`/projects/${slug}`);
     revalidatePath(`/sandbox/${slug}`);
   }
@@ -78,21 +191,25 @@ function revalidateProjectSurfaces(...slugs: (string | null | undefined)[]) {
 
 /**
  * Asymmetric on purpose.
- *
- * SUCCESS redirects to /admin, so there is no return value the client could
- * toast — the response IS the navigation. The notice goes in a flash cookie
- * that <FlashToaster> drains on the far side (see lib/flash-server.ts).
- *
- * FAILURE returns an ActionResult and stays put, because the form still holds
- * everything the admin typed. Redirecting back to the same path to deliver a
- * flash would not work anyway: FlashToaster keys on pathname, and the path
- * would not have changed.
  */
 export async function createProject(
   formData: FormData,
 ): Promise<ActionResult | never> {
   const supabase = await assertOwner();
   const input = projectInputFromForm(formData);
+
+  const parsed = projectValidationSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0]?.toString();
+      if (key && !fieldErrors[key]) {
+        fieldErrors[key] = issue.message;
+      }
+    }
+    const firstMessage = Object.values(fieldErrors)[0] ?? "Validation failed";
+    return failed(firstMessage, fieldErrors);
+  }
 
   const { error } = await supabase.from("projects").insert(input);
   if (error) return failed(error.message);
@@ -108,6 +225,19 @@ export async function updateProject(
 ): Promise<ActionResult | never> {
   const supabase = await assertOwner();
   const input = projectInputFromForm(formData);
+
+  const parsed = projectValidationSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0]?.toString();
+      if (key && !fieldErrors[key]) {
+        fieldErrors[key] = issue.message;
+      }
+    }
+    const firstMessage = Object.values(fieldErrors)[0] ?? "Validation failed";
+    return failed(firstMessage, fieldErrors);
+  }
 
   // Read the current slug first so a rename purges the path it used to live at.
   const { data: existing } = await supabase

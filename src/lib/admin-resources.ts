@@ -150,31 +150,6 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
       { name: "sort_order", label: "Order", type: "number" },
     ],
   },
-  sections: {
-    table: "site_sections",
-    label: "Sections",
-    orderColumn: "sort_order",
-    titleField: "label",
-    idColumn: "key",
-    fixedRows: true,
-    fields: [
-      { name: "visible", label: "Visible", type: "boolean" },
-      { name: "sort_order", label: "Order", type: "number" },
-    ],
-  },
-  recommendations: {
-    table: "recommendations",
-    label: "Recommendations",
-    orderColumn: "sort_order",
-    titleField: "name",
-    fields: [
-      { name: "name", label: "Name", type: "text" },
-      { name: "role_title", label: "Role / company", type: "text" },
-      { name: "quote", label: "Quote", type: "textarea" },
-      { name: "link_url", label: "Link URL", type: "text" },
-      { name: "sort_order", label: "Order", type: "number" },
-    ],
-  },
   notes: {
     table: "blog_posts",
     label: "Notes",

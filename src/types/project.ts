@@ -3,6 +3,11 @@ export interface TechDetail {
   category?: string;
 }
 
+export interface ProjectFact {
+  label: string;
+  value: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -28,6 +33,10 @@ export interface Project {
   role_title: string;
   duration: string;
   year: string;
+  date: string;
+  sector: string;
+  service: string;
+  facts: ProjectFact[];
   tech_details: TechDetail[];
   screenshots: string[];
   showcase_type?: string | null;

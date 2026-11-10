@@ -78,10 +78,19 @@ export const TRANSLATIONS = {
     contact: {
       namePlaceholder: "Your name",
       emailPlaceholder: "Your email",
+      phonePlaceholder: "Your phone number (optional)",
+      reasonPlaceholder: "Select a reason (optional)",
       messagePlaceholder: "Your message",
       successTitle: "Message sent",
       successDesc: "Thanks for reaching out — I'll get back to you soon.",
       errorOffline: "Couldn't reach the server. Please try again.",
+      reasons: {
+        "full-time": "Full time role",
+        freelance: "Freelance project",
+        collaboration: "Collaboration",
+        mentoring: "Mentoring or teaching",
+        other: "Something else",
+      },
     },
     footer: {
       builtWith: "Built with Next.js, Supabase, and Tailwind CSS.",
@@ -213,10 +222,19 @@ export const TRANSLATIONS = {
     contact: {
       namePlaceholder: "Orúkọ rẹ",
       emailPlaceholder: "Imeeli rẹ",
+      phonePlaceholder: "Nọ́mbà tẹlifóònù rẹ (kò pọn dandan)",
+      reasonPlaceholder: "Yan ìdí tí o fi ń kọ̀wé (kò pọn dandan)",
       messagePlaceholder: "Ìfiranṣẹ́ rẹ",
       successTitle: "Ìfiranṣẹ́ ti lọ",
       successDesc: "Ẹ ṣeun fún ìfiranṣẹ́ rẹ — màá fèsì láìpẹ́.",
       errorOffline: "Kò lè bá olupin sọ̀rọ̀. Jọ̀wọ́ tún gbìyànjú lẹ́ẹ̀kan síi.",
+      reasons: {
+        "full-time": "Iṣẹ́ títí láé (Full-time)",
+        freelance: "Iṣẹ́ àkànṣe (Freelance)",
+        collaboration: "Ìfọwọ́sowọ́pọ̀",
+        mentoring: "Ìtọ́sọ́nà tàbí ẹ̀kọ́",
+        other: "Nǹkan mìíràn",
+      },
     },
     footer: {
       builtWith: "A fi Next.js, Supabase, àti Tailwind CSS kọ́ ọ.",

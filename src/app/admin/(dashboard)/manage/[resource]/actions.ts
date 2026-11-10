@@ -93,6 +93,9 @@ async function parseFieldsFromForm(
 function revalidateSite(resourceKey: string) {
   revalidatePath(`/admin/manage/${resourceKey}`);
   revalidatePath("/");
+  revalidatePath("/about");
+  revalidatePath("/work");
+  revalidatePath("/work/[slug]", "page");
   revalidatePath("/cv");
   revalidatePath("/projects");
   revalidatePath("/licenses");
