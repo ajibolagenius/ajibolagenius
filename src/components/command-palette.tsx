@@ -447,7 +447,7 @@ export function CommandPalette() {
         icon: ChatCircle,
         badge: "Section",
         keywords: ["contact", "hire", "message", "connect", "touch", "email"],
-        onSelect: () => handleNavigate("/#connect"),
+        onSelect: () => handleNavigate("/contact"),
       },
     );
 

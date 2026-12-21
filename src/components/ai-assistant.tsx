@@ -636,7 +636,7 @@ export function AiAssistant() {
                           {/* Action CTA Bar */}
                           <div className="flex items-center gap-2 border-t border-ink/8 pt-2">
                             <Link
-                              href="/#connect"
+                              href="/contact"
                               className="inline-flex flex-1 items-center justify-center gap-1.5 border border-ink/20 px-2.5 py-1.5 font-mono text-[11px] font-medium text-ink transition-colors hover:border-ink"
                             >
                               <Envelope size={12} weight="duotone" />

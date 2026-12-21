@@ -167,10 +167,10 @@ export async function buildAssistantContext(currentPath?: string): Promise<strin
   // 9. Navigation Reference
   sections.push(
     `# Internal Site Navigation Links
-- Homepage sections: [Featured Work](/#featured-work), [Notes](/#notes), [Contact Form](/#connect)
+- Pages: [Home](/), [About](/about), [Contact](/contact)
 - Work: Browse all at [/work](/work), or individual case studies at /work/[slug] (e.g. [/work/zora-market](/work/zora-market), [/work/anc](/work/anc), [/work/nego-empire](/work/nego-empire), [/work/vibe-secure-me](/work/vibe-secure-me))
 - Technical Writing: Browse all at [/notes](/notes), or individual articles at /notes/[slug] (e.g. [/notes/nego-empire-build-story](/notes/nego-empire-build-story), [/notes/how-this-portfolio-was-built](/notes/how-this-portfolio-was-built))
-- CV: available on request through the [Contact Form](/#connect)
+- CV: available on request through the [contact page](/contact?reason=cv)
 - Sandbox experiments: [/work?type=sandbox](/work?type=sandbox)
 - Lab: [/lab](/lab)`,
   );
