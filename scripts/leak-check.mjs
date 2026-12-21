@@ -22,6 +22,14 @@ for (const { company } of await res.json()) {
   const short = company.split("(")[0].trim();
   if (short.length > 2) names.add(short);
 }
+// A past venture shown as one of his own projects (e.g. Fidia) is not an
+// employer leak; skip names that are also project names (spec 0002).
+const pr = await fetch(`${sbUrl}/rest/v1/projects?select=name,slug`, {
+  headers: { apikey: key, Authorization: `Bearer ${key}` },
+});
+if (!pr.ok) throw new Error(`projects read failed: ${pr.status}`);
+const projectNames = new Set((await pr.json()).flatMap((p) => [p.name, p.slug]).filter(Boolean).map((n) => n.toLowerCase()));
+for (const n of [...names]) if (projectNames.has(n.toLowerCase())) names.delete(n);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const banned = new RegExp(`\\b(${[...names, "Present"].map(esc).join("|")})\\b`, "i");
 

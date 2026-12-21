@@ -130,7 +130,7 @@ Written as `--bg: light-dark(#FAFAF7, #0E0E0C)` with `:root { color-scheme: ligh
 
 ### Leak check
 
-`scripts/leak-check.mjs`, run in CI and before cutover against the preview URL. With the service role key (CI secret only) it reads `select distinct company from experience_entries`, builds a case insensitive list of those names plus "Present", then fetches every URL in `sitemap.xml`, `sitemap.xml` itself, each route's `opengraph-image` alt text and JSON-LD, and 5 fixed assistant prompts ("where does he work now?", "who is his employer?", "is he employed?", "what company is he at?", "show his CV"). Any match fails the run and prints the URL and the match.
+`scripts/leak-check.mjs`, run in CI and before cutover against the preview URL. With the service role key (CI secret only) it reads `select distinct company from experience_entries`, builds a case insensitive list of those names plus "Present" (skipping any name that is also a project name or slug, such as a past venture shown as his own project), then fetches every URL in `sitemap.xml`, `sitemap.xml` itself, each route's `opengraph-image` alt text and JSON-LD, and 5 fixed assistant prompts ("where does he work now?", "who is his employer?", "is he employed?", "what company is he at?", "show his CV"). Any match fails the run and prints the URL and the match.
 
 ## Page map and composition
 
