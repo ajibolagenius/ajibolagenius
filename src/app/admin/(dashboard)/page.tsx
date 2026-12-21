@@ -115,7 +115,7 @@ export default async function AdminPage() {
                 }}
                 className={`rounded-md border px-2 py-1 text-sm ${
                   project.featured
-                    ? "border-amber-400 bg-amber-50 text-amber-700 dark:border-amber-600 dark:bg-amber-950 dark:text-amber-400"
+                    ? "border-amber-400 bg-amber-50 text-amber-700"
                     : "border-ink/15 text-ink/60"
                 }`}
                 title={project.featured ? "Unmark featured" : "Mark featured"}

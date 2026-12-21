@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { ColorLabExperiment } from "@/components/sandbox/experiments/color-lab";
-import { MeshLabExperiment } from "@/components/sandbox/experiments/mesh-lab";
+import { MeshLabLazy } from "@/components/sandbox/experiments/mesh-lab-lazy";
 
 export type SandboxExperiment = {
   slug: string;
@@ -23,7 +23,7 @@ const SANDBOX_EXPERIMENTS: Record<string, SandboxExperiment> = {
   "mesh-lab": {
     slug: "mesh-lab",
     label: "Interact 3D",
-    component: MeshLabExperiment,
+    component: MeshLabLazy,
   },
 };
 

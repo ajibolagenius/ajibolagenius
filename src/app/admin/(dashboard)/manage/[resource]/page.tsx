@@ -33,6 +33,21 @@ function FieldInput({
       />
     );
   }
+  if (field.type === "select") {
+    return (
+      <select
+        name={field.name}
+        defaultValue={String(defaultValue ?? field.options?.[0]?.value ?? "")}
+        className={`${inputClass} w-full`}
+      >
+        {field.options?.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
   if (field.type === "boolean") {
     return (
       <input

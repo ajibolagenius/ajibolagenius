@@ -9,6 +9,7 @@ export interface PersonalInfo {
   phone: string | null;
   location: string;
   availability: string;
+  availability_status: "open" | "booked" | "closed";
   avatar_url: string | null;
   social: {
     github?: string;

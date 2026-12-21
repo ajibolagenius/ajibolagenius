@@ -13,7 +13,7 @@ import { track, registerProps, syncOwnerFlag } from "@/lib/analytics";
  * instrument, including ones added later.
  *
  * Preferences are read from the same window events the toggles already
- * dispatch (`theme-change`, `language-change`, `portfolio-sound-change`), so
+ * dispatch (`language-change`, `portfolio-sound-change`), so
  * none of the three toggle components needed touching.
  */
 
@@ -23,10 +23,6 @@ function readableKind(pathname: string): string | null {
   if (/^\/notes\/[^/]+$/.test(pathname)) return "note";
   if (/^\/projects\/[^/]+$/.test(pathname)) return "case_study";
   return null;
-}
-
-function currentTheme() {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 function currentLocale() {
@@ -93,7 +89,6 @@ export function AnalyticsListeners() {
 
     const sync = () =>
       registerProps({
-        theme: currentTheme(),
         locale: currentLocale(),
         sound_enabled: sound.isEnabled(),
         reduced_motion: window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -102,10 +97,6 @@ export function AnalyticsListeners() {
 
     sync();
 
-    const onTheme = () => {
-      sync();
-      track("preference_changed", { preference: "theme", value: currentTheme() });
-    };
     const onLanguage = () => {
       sync();
       track("preference_changed", {
@@ -120,12 +111,9 @@ export function AnalyticsListeners() {
         value: sound.isEnabled(),
       });
     };
-
-    window.addEventListener("theme-change", onTheme);
     window.addEventListener("language-change", onLanguage);
     window.addEventListener("portfolio-sound-change", onSound);
     return () => {
-      window.removeEventListener("theme-change", onTheme);
       window.removeEventListener("language-change", onLanguage);
       window.removeEventListener("portfolio-sound-change", onSound);
     };

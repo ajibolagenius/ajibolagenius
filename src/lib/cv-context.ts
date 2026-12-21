@@ -63,8 +63,8 @@ export async function buildAssistantContext(currentPath?: string): Promise<strin
   // 1. Current Page Context (if visitor is browsing a specific route)
   if (currentPath) {
     let pageNote = `Current visitor page: ${currentPath}`;
-    if (currentPath.startsWith("/projects/")) {
-      const slug = currentPath.replace("/projects/", "").trim();
+    if (currentPath.startsWith("/work/")) {
+      const slug = currentPath.replace("/work/", "").trim();
       const currentProj = projects.find((p) => p.slug === slug);
       if (currentProj) {
         pageNote += `\nVisitor is actively inspecting the project "${currentProj.name}". Be ready to answer deep technical, design, or architectural questions about it.`;
@@ -168,10 +168,11 @@ export async function buildAssistantContext(currentPath?: string): Promise<strin
   sections.push(
     `# Internal Site Navigation Links
 - Homepage sections: [Featured Work](/#featured-work), [Notes](/#notes), [Contact Form](/#connect)
-- Projects: Browse all at [/projects](/projects), or individual case studies at /projects/[slug] (e.g. [/projects/zora-market](/projects/zora-market), [/projects/anc](/projects/anc), [/projects/nego-empire](/projects/nego-empire), [/projects/vibe-secure-me](/projects/vibe-secure-me))
+- Work: Browse all at [/work](/work), or individual case studies at /work/[slug] (e.g. [/work/zora-market](/work/zora-market), [/work/anc](/work/anc), [/work/nego-empire](/work/nego-empire), [/work/vibe-secure-me](/work/vibe-secure-me))
 - Technical Writing: Browse all at [/notes](/notes), or individual articles at /notes/[slug] (e.g. [/notes/nego-empire-build-story](/notes/nego-empire-build-story), [/notes/how-this-portfolio-was-built](/notes/how-this-portfolio-was-built))
 - CV: available on request through the [Contact Form](/#connect)
-- Experimental Sandbox: [/sandbox](/sandbox)`,
+- Sandbox experiments: [/work?type=sandbox](/work?type=sandbox)
+- Lab: [/lab](/lab)`,
   );
 
   return sections.join("\n\n");

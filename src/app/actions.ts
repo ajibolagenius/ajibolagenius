@@ -32,9 +32,18 @@ function isRateLimited(key: string): boolean {
   return false;
 }
 
+const ALLOWED_REASONS = [
+  "full-time",
+  "freelance",
+  "collaboration",
+  "mentoring",
+  "cv",
+  "other",
+] as const;
+
 export async function submitContactMessage(
   formData: FormData,
-): Promise<{ success: true } | { error: string }> {
+): Promise<{ success: true } | { error: string; fieldErrors?: Record<string, string> }> {
   // Honeypot: a hidden field real users never fill. Bots that auto-complete
   // every input trip it. Silently accept to avoid signalling the check.
   const trap = String(formData.get("company") ?? "").trim();
@@ -61,25 +70,48 @@ export async function submitContactMessage(
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
+  const rawPhone = String(formData.get("phone") ?? "").trim();
+  const phone = rawPhone || null;
+  const rawReason = String(formData.get("reason") ?? "").trim();
+  const reason = rawReason || null;
   const message = String(formData.get("message") ?? "").trim();
 
-  if (!name || !email || !message) {
-    return { error: "Please fill in all fields." };
+  const fieldErrors: Record<string, string> = {};
+
+  if (!name) fieldErrors.name = "Name is required.";
+  else if (name.length > 200) fieldErrors.name = "Name is too long.";
+
+  if (!email) fieldErrors.email = "Email is required.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
+    fieldErrors.email = "Please enter a valid email address.";
   }
-  if (name.length > 200) {
-    return { error: "Name is too long." };
+
+  if (phone) {
+    if (
+      phone.length < 5 ||
+      phone.length > 32 ||
+      !/^[0-9+()\s.-]+$/.test(phone)
+    ) {
+      fieldErrors.phone = "Please enter a valid phone number.";
+    }
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 320) {
-    return { error: "Please enter a valid email address." };
+
+  if (reason && !ALLOWED_REASONS.includes(reason as (typeof ALLOWED_REASONS)[number])) {
+    fieldErrors.reason = "Please select a valid reason.";
   }
-  if (message.length > 5000) {
-    return { error: "Message is too long." };
+
+  if (!message) fieldErrors.message = "Message is required.";
+  else if (message.length > 5000) fieldErrors.message = "Message is too long.";
+
+  if (Object.keys(fieldErrors).length > 0) {
+    const firstErrorMessage = Object.values(fieldErrors)[0];
+    return { error: firstErrorMessage, fieldErrors };
   }
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("contact_messages")
-    .insert({ name, email, message });
+    .insert({ name, email, phone, reason, message });
 
   if (error) {
     // The one failure the visitor can do nothing about, and the one the

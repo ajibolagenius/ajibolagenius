@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import posthog from "posthog-js";
 import { setOwnerFlag } from "@/lib/analytics";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { toast } from "@/lib/toast";
 
 const OWNER_EMAIL = "ajibolaakelebe@gmail.com";
@@ -91,9 +90,6 @@ export default function AdminLoginPage() {
       tabIndex={-1}
       className="relative mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6 focus:outline-none"
     >
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
       <div>
         <h1 className="text-2xl font-semibold">Admin sign in</h1>
         <p className="mt-1 text-sm text-ink/60">

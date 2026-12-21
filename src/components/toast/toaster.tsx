@@ -24,13 +24,13 @@ const TONE = {
     // Tone is carried by a 2px rule rather than a filled panel — the site's
     // surfaces are all hairline-bordered, and a coloured block would read as a
     // foreign element.
-    rule: "bg-emerald-600 dark:bg-emerald-400",
-    icon: "text-emerald-600 dark:text-emerald-400",
+    rule: "bg-emerald-600",
+    icon: "text-emerald-600",
   },
   error: {
     Icon: WarningCircle,
-    rule: "bg-red-600 dark:bg-red-400",
-    icon: "text-red-600 dark:text-red-400",
+    rule: "bg-red-600",
+    icon: "text-red-600",
   },
   info: {
     Icon: Info,

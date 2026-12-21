@@ -207,15 +207,15 @@ export function AiAssistant() {
   // Derive page context badge
   const contextLabel = useMemo(() => {
     if (!pathname || pathname === "/") return null;
-    if (pathname.startsWith("/projects/")) {
-      const slug = pathname.replace("/projects/", "");
+    if (pathname.startsWith("/work/")) {
+      const slug = pathname.replace("/work/", "");
       return `Viewing: ${slug}`;
     }
     if (pathname.startsWith("/notes/")) {
       const slug = pathname.replace("/notes/", "");
       return `Viewing Note: ${slug}`;
     }
-    if (pathname === "/projects") return "Browsing: All Projects";
+    if (pathname === "/work") return "Browsing: All Projects";
     if (pathname === "/notes") return "Browsing: Notes & Articles";
     return null;
   }, [pathname]);
@@ -418,7 +418,7 @@ export function AiAssistant() {
 
                           <div className="mt-1 flex items-center gap-2 border-t border-ink/8 pt-1.5">
                             <Link
-                              href={`/projects/${proj.slug}`}
+                              href={`/work/${proj.slug}`}
                               className="inline-flex items-center gap-1 font-mono text-body-xs font-medium text-accent hover:underline"
                             >
                               <span>View Case Study</span>
@@ -530,7 +530,7 @@ export function AiAssistant() {
                                 >
                                   <CheckCircle
                                     size={13}
-                                    className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                    className="text-emerald-600 shrink-0"
                                     weight="fill"
                                   />
                                   <span>{line}</span>
@@ -592,7 +592,7 @@ export function AiAssistant() {
                                 {match.projects.map((proj) => (
                                   <div
                                     key={proj.slug}
-                                    className="flex flex-col gap-1 border border-ink/8 bg-cream/50 p-2 text-body-xs dark:bg-panel"
+                                    className="flex flex-col gap-1 border border-ink/8 bg-cream/50 p-2 text-body-xs"
                                   >
                                     <div className="flex items-center justify-between gap-2">
                                       <span className="font-medium text-ink">
@@ -609,7 +609,7 @@ export function AiAssistant() {
                                     </p>
                                     <div className="flex items-center gap-2 pt-1 border-t border-ink/5">
                                       <Link
-                                        href={`/projects/${proj.slug}`}
+                                        href={`/work/${proj.slug}`}
                                         className="inline-flex items-center gap-1 font-mono text-[10px] font-medium text-accent hover:underline"
                                       >
                                         <span>Case Study</span>

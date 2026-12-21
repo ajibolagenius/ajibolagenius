@@ -16,28 +16,31 @@ export const PROJECT_KINDS = {
   client: {
     label: "Client",
     plural: "Client work",
-    base: "/projects",
-    listHref: "/projects?type=work",
+    base: "/work",
+    listHref: "/work?type=work",
     param: "work",
   },
   side: {
     label: "Side",
     plural: "Side projects",
-    base: "/projects",
-    listHref: "/projects?type=side",
+    base: "/work",
+    listHref: "/work?type=side",
     param: "side",
   },
   sandbox: {
     label: "Sandbox",
     plural: "Sandbox",
-    base: "/sandbox",
-    listHref: "/sandbox",
+    base: "/work",
+    listHref: "/work?type=sandbox",
     param: "sandbox",
   },
 } as const;
 
 /** Kinds that live on /projects. Sandbox has its own surface. */
 export const LISTED_KINDS: ProjectKind[] = ["client", "side"];
+
+/** Kinds that make up the CommonGround Work set. */
+export const WORK_KINDS: ProjectKind[] = ["client", "side", "sandbox"];
 
 /**
  * Unknown kinds fall back to `client`, mirroring the previous inline ternary
@@ -48,8 +51,8 @@ export function kindMeta(kind: string) {
   return PROJECT_KINDS[kind as ProjectKind] ?? PROJECT_KINDS.client;
 }
 
-export function projectHref(project: { kind: string; slug: string }) {
-  return `${kindMeta(project.kind).base}/${project.slug}`;
+export function projectHref(project: { kind?: string; slug: string }) {
+  return `/work/${project.slug}`;
 }
 
 /** `?type=` token -> DB kind. Returns null for "all" / anything unrecognised. */

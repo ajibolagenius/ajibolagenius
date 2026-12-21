@@ -139,7 +139,7 @@ function ExpandedDeck({
       </div>
 
       {/* Swiss Cassette Window with Spools */}
-      <div className="border border-ink/10 bg-panel/60 dark:bg-ink/[0.1] p-2 flex flex-col gap-1.5">
+      <div className="border border-ink/10 bg-panel/60 p-2 flex flex-col gap-1.5">
         <div className="flex items-center justify-between font-mono text-[8px] text-ink/40 border-b border-ink/5 pb-1">
           <span>HIGH BIAS · C-90</span>
           <span className="text-accent font-medium">SIDE A</span>
@@ -148,7 +148,7 @@ function ExpandedDeck({
         <div className="flex items-center justify-between px-3 py-1.5 bg-ink/[0.03] border border-ink/5">
           {/* Left Spool */}
           <div
-            className={`flex h-6 w-6 items-center justify-center border border-ink/30 bg-cream dark:bg-panel transition-transform ${
+            className={`flex h-6 w-6 items-center justify-center border border-ink/30 bg-cream transition-transform ${
               isPlaying ? "animate-[spin_4s_linear_infinite]" : ""
             }`}
             aria-hidden
@@ -172,7 +172,7 @@ function ExpandedDeck({
 
           {/* Right Spool */}
           <div
-            className={`flex h-6 w-6 items-center justify-center border border-ink/30 bg-cream dark:bg-panel transition-transform ${
+            className={`flex h-6 w-6 items-center justify-center border border-ink/30 bg-cream transition-transform ${
               isPlaying ? "animate-[spin_4s_linear_infinite]" : ""
             }`}
             aria-hidden
@@ -426,7 +426,7 @@ export function VintageRadio() {
           onClick={handleTurnOn}
           aria-label="Turn on Vintage Nigerian Radio"
           title="Turn on Vintage Nigerian Radio (Background Music)"
-          className="group flex items-center gap-2 border border-ink/15 bg-cream/95 px-3 py-2 text-body-xs font-medium text-ink/75 shadow-lg backdrop-blur-md transition-all hover:border-accent hover:text-ink active:scale-95 dark:bg-panel/95"
+          className="group flex items-center gap-2 border border-ink/15 bg-cream/95 px-3 py-2 text-body-xs font-medium text-ink/75 shadow-lg backdrop-blur-md transition-all hover:border-accent hover:text-ink active:scale-95"
         >
           <Radio size={14} weight="duotone" className="text-accent transition-transform group-hover:scale-110" />
           <span className="font-mono text-[10px] uppercase tracking-wider text-ink/90">
@@ -446,7 +446,7 @@ export function VintageRadio() {
           aria-label="Vintage Nigerian Radio (Minimized)"
       onMouseEnter={() => vintageRadio.warmCurrent()}
       onFocus={() => vintageRadio.warmCurrent()}
-          className="flex items-center gap-2 border border-ink/15 bg-cream/95 py-1.5 pl-2 pr-2.5 shadow-xl backdrop-blur-md dark:bg-panel/95"
+          className="flex items-center gap-2 border border-ink/15 bg-cream/95 py-1.5 pl-2 pr-2.5 shadow-xl backdrop-blur-md"
         >
           {/* Status Indicator & Spool */}
           <button
@@ -545,7 +545,7 @@ export function VintageRadio() {
   return (
     <ExpandedDeck
       controls={controls}
-      className="fixed bottom-4 left-4 z-40 w-[300px] max-w-[calc(100vw-2rem)] border border-ink/15 bg-cream/95 p-3 shadow-2xl backdrop-blur-md dark:bg-panel/95 print:hidden transition-all flex flex-col gap-2.5"
+      className="fixed bottom-4 left-4 z-40 w-[300px] max-w-[calc(100vw-2rem)] border border-ink/15 bg-cream/95 p-3 shadow-2xl backdrop-blur-md print:hidden transition-all flex flex-col gap-2.5"
       label="Naija Vintage Radio"
       CollapseIcon={CaretDown}
       collapseTitle="Minimize to bar"

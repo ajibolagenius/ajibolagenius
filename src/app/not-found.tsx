@@ -1,15 +1,13 @@
 import Image from "next/image";
-import { getCvData } from "@/lib/cv-data";
-import { TopNav } from "@/components/cv/top-nav";
-import { SiteFooter } from "@/components/cv/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 import { NotFoundCopy } from "@/components/not-found-copy";
 
 export default async function NotFound() {
-  const { personalInfo } = await getCvData();
 
   return (
     <>
-      <TopNav />
+      <SiteHeader />
       <main
         id="main-content"
         tabIndex={-1}
@@ -25,10 +23,7 @@ export default async function NotFound() {
           <NotFoundCopy />
         </div>
       </main>
-      <SiteFooter
-        name={personalInfo?.name ?? ""}
-        availability={personalInfo?.availability}
-      />
+      <SiteFooter />
     </>
   );
 }

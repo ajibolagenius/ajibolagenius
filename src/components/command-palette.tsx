@@ -23,10 +23,8 @@ import {
   House,
   LinkedinLogo,
   MagnifyingGlass,
-  Moon,
   Radio,
   Sparkle,
-  Sun,
   X,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
@@ -117,19 +115,6 @@ async function loadPaletteData(): Promise<PaletteData | null> {
   return fetchPromise;
 }
 
-function subscribeTheme(callback: () => void) {
-  window.addEventListener("theme-change", callback);
-  return () => window.removeEventListener("theme-change", callback);
-}
-
-function getThemeSnapshot() {
-  return document.documentElement.classList.contains("dark");
-}
-
-function getThemeServerSnapshot() {
-  return false;
-}
-
 export function CommandPalette() {
   const router = useRouter();
   const pathname = usePathname();
@@ -139,11 +124,6 @@ export function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<PaletteData | null>(() => cachedData);
 
-  const isDark = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getThemeServerSnapshot,
-  );
   // Only drives the ⌘K / Ctrl+K hint in the footer. Read once on mount: the
   // palette renders null until a client event opens it, so the server's
   // `false` is never on screen and there is nothing to flash.
@@ -269,15 +249,6 @@ export function CommandPalette() {
   );
 
   // Actions
-  const handleToggleTheme = useCallback(() => {
-    close();
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-    window.dispatchEvent(new CustomEvent("theme-change"));
-    toast.info(`Switched to ${next ? "dark" : "light"} mode`);
-  }, [close]);
-
   const handleCopyEmail = useCallback(() => {
     close();
     const email = data?.email || "ajiboladolapogenius@gmail.com";
@@ -318,16 +289,6 @@ export function CommandPalette() {
   const allItems = useMemo<PaletteItem[]>(() => {
     const items: PaletteItem[] = [
       // Quick Actions
-      {
-        id: "action-theme",
-        title: isDark ? "Switch to Light Theme" : "Switch to Dark Theme",
-        subtitle: "Toggle visual color mode",
-        group: "Quick Actions",
-        icon: isDark ? Sun : Moon,
-        badge: "Action",
-        keywords: ["theme", "mode", "dark", "light", "toggle", "colors", "appearance"],
-        onSelect: handleToggleTheme,
-      },
       {
         id: "action-copy-email",
         title: "Copy Email Address",
@@ -446,7 +407,7 @@ export function CommandPalette() {
         icon: Folder,
         badge: "Page",
         keywords: ["projects", "work", "portfolio", "showcase", "client"],
-        onSelect: () => handleNavigate("/projects"),
+        onSelect: () => handleNavigate("/work"),
       },
       {
         id: "nav-notes",
@@ -466,7 +427,7 @@ export function CommandPalette() {
         icon: Flask,
         badge: "Page",
         keywords: ["sandbox", "lab", "experiments", "toys", "playground"],
-        onSelect: () => handleNavigate("/sandbox"),
+        onSelect: () => handleNavigate("/work?type=sandbox"),
       },
       {
         id: "nav-licenses",
@@ -496,7 +457,7 @@ export function CommandPalette() {
         const isSandbox = p.kind === "sandbox";
         const meta = kindMeta(p.kind);
         const badge = [meta.label, p.year].filter(Boolean).join(" · ");
-        const href = isSandbox ? `/sandbox/${p.slug}` : `/projects/${p.slug}`;
+        const href = `/work/${p.slug}`;
 
         items.push({
           id: `project-${p.id}`,
@@ -548,9 +509,7 @@ export function CommandPalette() {
 
     return items;
   }, [
-    isDark,
     data,
-    handleToggleTheme,
     handleCopyEmail,
     handleOpenAiAssistant,
     handleNavigate,
@@ -785,7 +744,7 @@ export function CommandPalette() {
                       onMouseEnter={() => setActiveIndex(currentIndex)}
                       className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors duration-[var(--dur-1)] ${
                         isSelected
-                          ? "bg-ink/5 text-ink dark:bg-ink/10"
+                          ? "bg-ink/5 text-ink"
                           : "text-ink/75 hover:bg-ink/[0.03]"
                       }`}
                     >

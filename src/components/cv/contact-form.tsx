@@ -8,7 +8,7 @@ import { sound } from "@/lib/sound";
 import { useLanguage } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 
-export function ContactForm() {
+export function ContactForm({ defaultReason = "" }: { defaultReason?: string }) {
   const { t } = useLanguage();
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
@@ -102,6 +102,29 @@ export function ContactForm() {
           />
         </label>
       ))}
+      <label className="flex flex-col gap-1.5 font-mono text-body-xs text-ink/55">
+        {t.contact.phonePlaceholder}
+        <input
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          suppressHydrationWarning
+          className="w-full border border-ink/10 bg-ink/5 px-4 py-3 font-sans text-body-s text-ink outline-none focus:border-accent"
+        />
+      </label>
+      <label className="flex flex-col gap-1.5 font-mono text-body-xs text-ink/55">
+        {t.contact.reasonPlaceholder}
+        <select
+          name="reason"
+          defaultValue={defaultReason in t.contact.reasons ? defaultReason : ""}
+          className="w-full border border-ink/10 bg-ink/5 px-4 py-3 font-sans text-body-s text-ink outline-none focus:border-accent"
+        >
+          <option value="">—</option>
+          {Object.entries(t.contact.reasons).map(([v, label]) => (
+            <option key={v} value={v}>{label}</option>
+          ))}
+        </select>
+      </label>
       <label className="flex flex-col gap-1.5 font-mono text-body-xs text-ink/55">
         {t.contact.messagePlaceholder}
         <textarea
