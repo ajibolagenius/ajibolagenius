@@ -1,19 +1,18 @@
-import { createClient } from "@/lib/supabase/server";
-import { getCvData } from "@/lib/cv-data";
-import { JsonLd } from "@/components/json-ld";
-import { TopNav } from "@/components/cv/top-nav";
-import { Hero } from "@/components/cv/hero";
-import { FeaturedWork } from "@/components/cv/featured-work";
-import { Recommendations } from "@/components/cv/recommendations";
-import { Connect } from "@/components/cv/connect";
-import { Owe } from "@/components/cv/owe";
-import { SiteFooter } from "@/components/cv/site-footer";
-import { FeaturedNotes } from "@/components/cv/featured-notes";
-import { getFeaturedNotes } from "@/lib/notes";
-import { siteUrl } from "@/lib/site-url";
-import { LISTED_KINDS } from "@/lib/project-kind";
+import Link from "next/link";
 import type { Metadata } from "next";
-import type { Project } from "@/types/project";
+import { getCvData } from "@/lib/cv-data";
+import { getFeaturedNotes } from "@/lib/notes";
+import { listWork } from "@/lib/work";
+import { listPracticeAreas } from "@/lib/practice";
+import { siteUrl } from "@/lib/site-url";
+import { JsonLd } from "@/components/json-ld";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { StatusLine } from "@/components/site/status-line";
+import { BentoGrid, splitBento } from "@/components/site/work-tile";
+import { WorkRows } from "@/components/site/work-row";
+import { PracticeRows } from "@/components/site/practice-rows";
+import { T } from "@/components/site/t";
 
 export const revalidate = 60;
 
@@ -70,84 +69,91 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const h2 = "mb-5 text-[clamp(22px,2.4vw,28px)] font-semibold leading-[1.15] tracking-[-0.02em]";
+
 /**
- * One editorial column: who, what he has built, who vouches for it, where he
- * has worked, what he writes, how to reach him. Education, certifications,
- * skills and languages live on /cv — the homepage is the argument, the CV is
- * the record.
- *
- * Section order is fixed by the design; `site_sections.visible` still decides
- * whether each one renders (and whether the nav offers Contact).
+ * Quiet index home (spec 0002 AC-4): hero, bento, more work, practice, notes
+ * (only when published), contact strip. Nothing else.
  */
 export default async function HomePage() {
-  const supabase = await createClient();
-  const [
-    { personalInfo, recommendations, visibleSections },
-    { data: featured },
-    featuredNotes,
-    { count: projectCount },
-  ] = await Promise.all([
+  const [{ personalInfo: info }, work, practice, notes] = await Promise.all([
     getCvData(),
-    // Client work leads, side projects follow — the order the old reel used.
-    supabase
-      .from("projects")
-      .select("*")
-      .in("kind", ["client", "side"])
-      .eq("featured", true)
-      .order("kind", { ascending: true })
-      .order("created_at", { ascending: false }),
-    getFeaturedNotes(2),
-    supabase
-      .from("projects")
-      .select("id", { count: "exact", head: true })
-      .in("kind", LISTED_KINDS),
+    listWork(),
+    listPracticeAreas(),
+    getFeaturedNotes(3),
   ]);
-
-  const show = (key: string) => visibleSections.includes(key);
+  const { bento, rest } = splitBento(work);
 
   return (
     <>
-      {personalInfo && (
+      {info && (
         <JsonLd
           data={{
             "@context": "https://schema.org",
             "@type": "Person",
-            name: personalInfo.name,
-            jobTitle: personalInfo.role,
-            description: personalInfo.description,
-            email: personalInfo.email || undefined,
+            name: info.name,
+            jobTitle: info.role || undefined,
             url: siteUrl,
-            address: personalInfo.location || undefined,
-            sameAs: Object.values(personalInfo.social ?? {}).filter(Boolean),
+            sameAs: Object.values(info.social ?? {}).filter(Boolean),
           }}
         />
       )}
-      <TopNav visibleSections={visibleSections} />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="page-enter flex-1 focus:outline-none"
-      >
-        <div className="mx-auto w-full min-w-0 max-w-5xl px-6">
-          <Hero info={personalInfo} />
-          {show("featured-work") && (
-            <FeaturedWork
-              projects={(featured as Project[] | null) ?? []}
-              total={projectCount ?? null}
-            />
-          )}
-          {show("recommendations") && (
-            <Recommendations items={recommendations} />
-          )}
-          {show("featured-work") && <FeaturedNotes notes={featuredNotes} />}
-          {show("connect") && <Connect info={personalInfo} />}
-          <Owe />
-        </div>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] px-5 pb-20 focus:outline-none sm:px-10">
+        <section className="pb-14 pt-10 sm:pb-20 sm:pt-16">
+          <h1 className="mb-6 max-w-[18ch] text-[clamp(40px,7vw,88px)] font-semibold leading-none tracking-[-0.03em] text-balance">
+            {info?.tagline || info?.name}
+          </h1>
+          <StatusLine status={info?.availability_status} />
+        </section>
+
+        {bento.length > 0 && (
+          <section aria-labelledby="work-h" className="pb-14">
+            <h2 id="work-h" className="sr-only"><T k="selectedWork" /></h2>
+            <BentoGrid items={bento} />
+          </section>
+        )}
+
+        {rest.length > 0 && (
+          <section aria-labelledby="more-h" className="pb-14">
+            <h2 id="more-h" className={h2}><T k="moreWork" /></h2>
+            <WorkRows items={rest} />
+          </section>
+        )}
+
+        {practice.length > 0 && (
+          <section aria-labelledby="practice-h" className="pb-14">
+            <h2 id="practice-h" className={h2}>
+              <Link href="/about" className="hover:text-accent"><T k="practice" /> →</Link>
+            </h2>
+            <PracticeRows items={practice} />
+          </section>
+        )}
+
+        {notes.length > 0 && (
+          <section aria-labelledby="notes-h" className="pb-14">
+            <h2 id="notes-h" className={h2}><T k="latestNotes" /></h2>
+            <ul className="border-t border-line">
+              {notes.map((n) => (
+                <li key={n.slug} className="border-b border-line">
+                  <Link href={`/notes/${n.slug}`} className="flex justify-between gap-6 py-4 hover:text-accent">
+                    <span className="font-medium">{n.title}</span>
+                    <span className="shrink-0 font-mono text-[13px] text-muted">{n.date?.slice(0, 4)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-q bg-surface px-6 py-8">
+          <p className="text-[clamp(22px,2.4vw,28px)] font-semibold tracking-[-0.02em]"><T k="contactPrompt" /></p>
+          <Link href="/contact" className="rounded-full bg-ink px-5 py-3 font-medium text-bg hover:bg-accent">
+            <T k="getInTouch" />
+          </Link>
+        </section>
       </main>
-      <SiteFooter
-        name={personalInfo?.name ?? ""}
-        availability={personalInfo?.availability}
-      />
+      <SiteFooter />
     </>
   );
 }

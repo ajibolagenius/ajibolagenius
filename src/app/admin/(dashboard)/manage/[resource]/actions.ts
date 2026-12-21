@@ -51,7 +51,7 @@ async function parseFieldsFromForm(
   for (const field of config.fields) {
     const raw = formData.get(field.name);
     if (field.type === "number") {
-      values[field.name] = raw ? Number(raw) : 0;
+      values[field.name] = raw ? Number(raw) : field.nullable ? null : 0;
     } else if (field.type === "boolean") {
       values[field.name] = raw === "on";
     } else if (field.type === "list") {
@@ -96,8 +96,6 @@ function revalidateSite(resourceKey: string) {
   revalidatePath("/about");
   revalidatePath("/work");
   revalidatePath("/work/[slug]", "page");
-  revalidatePath("/cv");
-  revalidatePath("/work");
   revalidatePath("/licenses");
   // Page-level purge: the sidebar is on every detail page, so purging one slug
   // would leave the rest serving the old copy.
@@ -121,7 +119,7 @@ export async function createResourceRow(
   const values = await parseFieldsFromForm(supabase, config, formData);
 
   const { error } = await supabase.from(config.table).insert(values);
-  if (error) return failed(error.message);
+  if (error) return failed(friendly(error));
 
   revalidateSite(resourceKey);
   return ok(`${singular(config.label)} created`);
@@ -142,7 +140,7 @@ export async function updateResourceRow(
     .from(config.table)
     .update(values)
     .eq(config.idColumn ?? "id", id);
-  if (error) return failed(error.message);
+  if (error) return failed(friendly(error));
 
   revalidateSite(resourceKey);
   return ok(`${singular(config.label)} saved`);
@@ -160,10 +158,18 @@ export async function deleteResourceRow(
     .from(config.table)
     .delete()
     .eq(config.idColumn ?? "id", id);
-  if (error) return failed(error.message);
+  if (error) return failed(friendly(error));
 
   revalidateSite(resourceKey);
   return ok(`${singular(config.label)} deleted`);
+}
+
+/** Database messages admins can act on. */
+function friendly(error: { code?: string; message: string }): string {
+  if (error.code === "23505" && error.message.includes("practice_areas_one_current")) {
+    return "Only one practice area can be current. Give the other one an end year first.";
+  }
+  return error.message;
 }
 
 /** "Certifications" -> "Certification", for a message about a single row. */

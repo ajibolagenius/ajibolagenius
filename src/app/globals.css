@@ -448,10 +448,9 @@ body {
  * by useViewTransition, so the three use cases (theme, filter, lightbox) can
  * coexist without their CSS colliding.
  *
- * These are the plain DOM startViewTransition API — unrelated to React's
- * <ViewTransition> component, which is absent from react@19.2.4 and from
- * Next 16's vendored experimental build. Cross-PAGE shared elements are
- * therefore not available; everything here is a change within one document.
+ * These are the plain DOM startViewTransition API. Cross page shared
+ * elements (bento tile to case study hero) use React's <ViewTransition> from
+ * Next's bundled React, enabled by experimental.viewTransition.
  * ------------------------------------------------------------------------ */
 
 /* The body's own 0.2s bg/colour transition fights the snapshot. */
@@ -829,5 +828,14 @@ html[data-vt="project-route"] .page-enter {
   .work-fill {
     animation: none !important;
     transform: none;
+  }
+}
+
+/* Spec 0002: no view transition animation for reduced motion users. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

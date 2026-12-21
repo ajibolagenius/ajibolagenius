@@ -53,6 +53,8 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
 
   experimental: {
+    // React <ViewTransition> for the tile to case study morph (spec 0002 AC-11).
+    viewTransition: true,
     serverActions: {
       bodySizeLimit: "25mb",
     },

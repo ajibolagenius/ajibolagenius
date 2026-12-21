@@ -5,7 +5,8 @@ export type FieldType =
   | "boolean"
   | "list"
   | "icon"
-  | "image";
+  | "image"
+  | "select";
 
 export interface FieldConfig {
   /**
@@ -18,6 +19,10 @@ export interface FieldConfig {
   type: FieldType;
   /** Optional hint rendered under the input. */
   help?: string;
+  /** "number": an empty input saves null instead of 0. */
+  nullable?: boolean;
+  /** "select": allowed values and their labels. */
+  options?: { value: string; label: string }[];
 }
 
 export interface ResourceConfig {
@@ -52,7 +57,17 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
       { name: "email", label: "Email", type: "text" },
       { name: "phone", label: "Phone", type: "text" },
       { name: "location", label: "Location", type: "text" },
-      { name: "availability", label: "Availability", type: "text" },
+      {
+        name: "availability_status",
+        label: "Status line",
+        type: "select",
+        options: [
+          { value: "open", label: "Open to select work" },
+          { value: "booked", label: "Booked until further notice" },
+          { value: "closed", label: "Not taking new work" },
+        ],
+        help: "The one status phrase under the home headline (spec 0002).",
+      },
       // The four keys of the `social` jsonb column. All four are listed
       // because saving replaces the column wholesale; dropping one here would
       // silently wipe it. They render as links in the sidebar and footer, so
@@ -61,7 +76,7 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
         name: "social.github",
         label: "GitHub URL",
         type: "text",
-        help: "Full profile URL (https://github.com/<user>). Also drives the homepage's last-commit line — clear it to hide that line.",
+        help: "Full profile URL (https://github.com/<user>).",
       },
       { name: "social.linkedin", label: "LinkedIn URL", type: "text" },
       { name: "social.twitter", label: "X / Twitter URL", type: "text" },
@@ -83,6 +98,26 @@ export const ADMIN_RESOURCES: Record<string, ResourceConfig> = {
         type: "icon",
       },
       { name: "order", label: "Order", type: "number" },
+    ],
+  },
+  practice: {
+    table: "practice_areas",
+    label: "Practice areas",
+    orderColumn: "sort_order",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text" },
+      { name: "summary", label: "Summary", type: "textarea", help: "Up to 280 characters." },
+      { name: "start_year", label: "Start year", type: "number" },
+      {
+        name: "end_year",
+        label: "End year",
+        type: "number",
+        nullable: true,
+        help: 'Leave empty for "now". Only one practice area can be current.',
+      },
+      { name: "tools", label: "Tools", type: "list" },
+      { name: "sort_order", label: "Order", type: "number" },
     ],
   },
   experience: {

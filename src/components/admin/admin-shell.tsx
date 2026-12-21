@@ -36,6 +36,7 @@ const posthogConfigured = Boolean(
 const RESOURCE_ICONS: Record<string, Icon> = {
   "personal-info": IdentificationBadge,
   skills: Lightning,
+  practice: Briefcase,
   experience: Briefcase,
   education: GraduationCap,
   certifications: Certificate,

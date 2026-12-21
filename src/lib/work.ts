@@ -91,3 +91,23 @@ export async function getWorkNeighbors(slug: string) {
     next: i >= 0 && i < all.length - 1 ? all[i + 1] : null,
   };
 }
+
+/** Long form fields for the AC-12 case study; fetched only on the detail page. */
+export const getCaseStudy = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("projects")
+    .select("description, problem, solution, outcome, live_url, github_url, tech_details, showcase_type")
+    .eq("slug", slug)
+    .maybeSingle();
+  return {
+    summary: (data?.description as string) || "",
+    problem: (data?.problem as string) || "",
+    decisions: (data?.solution as string) || "",
+    outcome: (data?.outcome as string) || "",
+    liveUrl: (data?.live_url as string) || "",
+    githubUrl: (data?.github_url as string) || "",
+    tools: ((data?.tech_details as { name: string }[] | null) ?? []).map((t) => t.name),
+    showcase: (data?.showcase_type as string | null) ?? null,
+  };
+});

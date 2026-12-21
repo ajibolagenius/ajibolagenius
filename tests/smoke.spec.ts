@@ -12,6 +12,15 @@ test.describe("Public Routes Smoke Tests", () => {
 
     const main = page.locator("#main-content");
     await expect(main).toBeVisible();
+    await expect(main.locator("h1")).toBeVisible();
+    await expect(main.getByRole("link", { name: /Get in touch/i })).toHaveAttribute("href", "/contact");
+    await expect(page.getByText("Present", { exact: true })).toHaveCount(0);
+  });
+
+  test("about page shows practice areas and a CV request link", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.locator("h1")).toHaveText("About");
+    await expect(page.getByRole("link", { name: /Request my CV/i })).toHaveAttribute("href", "/contact?reason=cv");
   });
 
   test("work listing page loads", async ({ page }) => {
@@ -87,8 +96,9 @@ test.describe("Admin Auth Gate Smoke Tests", () => {
 });
 
 test.describe("Contact Form Validation Smoke Tests", () => {
-  test("contact form fields are present with HTML5 validation constraints", async ({ page }) => {
-    await page.goto("/");
+  // ponytail: home has no form now; /contact arrives in milestone 4, unfixme then.
+  test.fixme("contact form fields are present with HTML5 validation constraints", async ({ page }) => {
+    await page.goto("/contact");
 
     const form = page.locator("form").filter({ hasText: "Send Message" });
     await expect(form).toBeVisible();
