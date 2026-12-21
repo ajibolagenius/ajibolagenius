@@ -69,7 +69,7 @@ const LICENSES: {
   {
     icon: TextT,
     title: "Fonts",
-    body: "Habibi, Geist, and Geist Mono are served via Google Fonts under the SIL Open Font License.",
+    body: "Geist and Geist Mono are served via Google Fonts under the SIL Open Font License.",
     link: { label: "fonts.google.com", url: "https://fonts.google.com" },
   },
   {
