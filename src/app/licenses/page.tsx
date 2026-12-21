@@ -9,9 +9,8 @@ import {
   Stack,
   Copyright,
 } from "@phosphor-icons/react/dist/ssr";
-import { getCvData } from "@/lib/cv-data";
-import { TopNav } from "@/components/cv/top-nav";
-import { SiteFooter } from "@/components/cv/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 import { LicensesHeading } from "@/components/licenses-heading";
 
 const title = "Licenses";
@@ -86,11 +85,10 @@ const LICENSES: {
 ];
 
 export default async function LicensesPage() {
-  const { personalInfo, visibleSections } = await getCvData();
 
   return (
     <>
-      <TopNav visibleSections={visibleSections} />
+      <SiteHeader />
       <main
         id="main-content"
         tabIndex={-1}
@@ -129,10 +127,7 @@ export default async function LicensesPage() {
           </div>
         </div>
       </main>
-      <SiteFooter
-        name={personalInfo?.name ?? ""}
-        availability={personalInfo?.availability}
-      />
+      <SiteFooter />
     </>
   );
 }

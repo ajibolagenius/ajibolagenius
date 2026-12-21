@@ -51,9 +51,22 @@ test.describe("Public Routes Smoke Tests", () => {
     await expect(main.locator("h1")).toContainText("Notes & Writing");
   });
 
-  test("cv redirects home", async ({ page }) => {
+  test("cv redirects to about", async ({ page }) => {
     await page.goto("/cv");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("lab, contact and privacy pages load", async ({ page }) => {
+    for (const path of ["/lab", "/contact", "/privacy"]) {
+      const res = await page.goto(path);
+      expect(res?.status()).toBe(200);
+      await expect(page.locator("h1")).toBeVisible();
+    }
+  });
+
+  test("contact preselects the CV reason", async ({ page }) => {
+    await page.goto("/contact?reason=cv");
+    await expect(page.locator('select[name="reason"]')).toHaveValue("cv");
   });
 
   test("licenses page loads", async ({ page }) => {
@@ -71,7 +84,7 @@ test.describe("Redirects (spec 0001 child 0002, spec 0002)", () => {
     ["/sandbox", /\/work\?type=sandbox$/],
     ["/side-projects", /\/work\?type=side$/],
     ["/blog", /\/notes$/],
-    ["/cv", /\/$/],
+    ["/cv", /\/about$/],
   ];
   for (const [from, to] of cases) {
     test(`${from} redirects`, async ({ request }) => {
@@ -96,8 +109,7 @@ test.describe("Admin Auth Gate Smoke Tests", () => {
 });
 
 test.describe("Contact Form Validation Smoke Tests", () => {
-  // ponytail: home has no form now; /contact arrives in milestone 4, unfixme then.
-  test.fixme("contact form fields are present with HTML5 validation constraints", async ({ page }) => {
+  test("contact form fields are present with HTML5 validation constraints", async ({ page }) => {
     await page.goto("/contact");
 
     const form = page.locator("form").filter({ hasText: "Send Message" });

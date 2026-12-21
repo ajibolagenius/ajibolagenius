@@ -9,8 +9,8 @@ import {
   resolveNoteCoverImage,
 } from "@/lib/notes";
 import { siteUrl } from "@/lib/site-url";
-import { TopNav } from "@/components/cv/top-nav";
-import { SiteFooter } from "@/components/cv/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 import { ProjectBackLink } from "@/components/project-back-link";
 import { ProjectNavigation } from "@/components/project-navigation";
 import { ShareButtons } from "@/components/cv/share-buttons";
@@ -62,7 +62,7 @@ export default async function NoteDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [note, { personalInfo, visibleSections }, nav] = await Promise.all([
+  const [note, { personalInfo }, nav] = await Promise.all([
     getNote(slug),
     getCvData(),
     getNavigationNotes(slug),
@@ -102,7 +102,7 @@ export default async function NoteDetailPage({
           },
         }}
       />
-      <TopNav visibleSections={visibleSections} />
+      <SiteHeader />
       <main
         id="main-content"
         tabIndex={-1}
@@ -209,10 +209,7 @@ export default async function NoteDetailPage({
           </div>
         </article>
       </main>
-      <SiteFooter
-        name={personalInfo?.name ?? ""}
-        availability={personalInfo?.availability}
-      />
+      <SiteFooter />
     </>
   );
 }

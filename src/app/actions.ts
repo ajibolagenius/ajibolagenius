@@ -37,6 +37,7 @@ const ALLOWED_REASONS = [
   "freelance",
   "collaboration",
   "mentoring",
+  "cv",
   "other",
 ] as const;
 

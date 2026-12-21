@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getCvData } from "@/lib/cv-data";
 import { getNotes } from "@/lib/notes";
-import { TopNav } from "@/components/cv/top-nav";
-import { SiteFooter } from "@/components/cv/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 import { NotesList } from "@/components/notes-list";
 
 export const revalidate = 60;
@@ -29,14 +29,14 @@ export const metadata: Metadata = {
 };
 
 export default async function NotesPage() {
-  const [notes, { personalInfo, visibleSections }] = await Promise.all([
+  const [notes] = await Promise.all([
     getNotes(),
     getCvData(),
   ]);
 
   return (
     <>
-      <TopNav visibleSections={visibleSections} />
+      <SiteHeader />
       <main
         id="main-content"
         tabIndex={-1}
@@ -51,10 +51,7 @@ export default async function NotesPage() {
           <NotesList initialNotes={notes} />
         </div>
       </main>
-      <SiteFooter
-        name={personalInfo?.name ?? ""}
-        availability={personalInfo?.availability}
-      />
+      <SiteFooter />
     </>
   );
 }

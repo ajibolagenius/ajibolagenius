@@ -24,7 +24,7 @@ Spec: [0002](../specs/0002-quiet-index-redesign/index.md)
   - [x] On `main`: practice areas migration, private employer rows, stop live leaks, leak check (AC-6, AC-7, AC-8, AC-9, AC-10). Deployed 9600632; leak check passed on ajibolagenius.vercel.app 2026-12-21
   - [x] Branch, tokens, fonts, shell, tracer `/work` slice with routes and smoke suite (AC-1, AC-2, AC-3, AC-11, AC-16, AC-17). On `redesign/quiet-index`; smoke suite 16/16 locally
   - [x] Home, case study with view transitions, About and admin (AC-4, AC-5, AC-6, AC-7, AC-10, AC-11, AC-12, AC-14, AC-15). Smoke suite 16 passed, 1 skipped until /contact exists
-  - [ ] `/lab`, remaining pages, OG, i18n, removals, then cutover (AC-7, AC-13, AC-14, AC-16, AC-17)
+  - [ ] `/lab`, remaining pages, OG, i18n, removals, then cutover (AC-7, AC-13, AC-14, AC-16, AC-17). Built on the branch (smoke 19/19, three.js only on /lab). Left: leak check and Lighthouse on a Vercel preview, then merge
 - [ ] Verify it: /check verify quiet index redesign
 - [ ] Test it: /test quiet index redesign
 

@@ -128,10 +128,10 @@ const nextConfig: NextConfig = {
       r("/side-projects", "/work?type=side"),
       r("/side-projects/", "/work?type=side"),
       r("/side-projects/:path*", "/work/:path*"),
-      // Temporary until /about ships (step 8), then 301 to /about (spec 0002).
-      r("/cv", "/", 307),
-      r("/cv/", "/", 307),
-      r("/cv/:path*", "/", 307),
+      // Spec 0002 AC-10: the CV page became About.
+      r("/cv", "/about", 301),
+      r("/cv/", "/about", 301),
+      r("/cv/:path*", "/about", 301),
       r("/blog", "/notes"),
       r("/blog/", "/notes"),
       r("/blog/:path*", "/notes/:path*"),
