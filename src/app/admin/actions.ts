@@ -169,10 +169,8 @@ function revalidateProjectSurfaces(...slugs: (string | null | undefined)[]) {
   revalidatePath("/licenses");
   // Temporary surfaces while migrating:
   revalidatePath("/cv");
-  revalidatePath("/projects");
-  revalidatePath("/sandbox");
-  revalidatePath("/projects/[slug]", "page");
-  revalidatePath("/sandbox/[slug]", "page");
+  revalidatePath("/work");
+  revalidatePath("/work/[slug]", "page");
   // OG card routes:
   revalidatePath("/opengraph-image");
   revalidatePath("/work/opengraph-image");
@@ -184,8 +182,7 @@ function revalidateProjectSurfaces(...slugs: (string | null | undefined)[]) {
   for (const slug of new Set(slugs.filter(Boolean))) {
     revalidatePath(`/work/${slug}`);
     revalidatePath(`/work/${slug}/opengraph-image`);
-    revalidatePath(`/projects/${slug}`);
-    revalidatePath(`/sandbox/${slug}`);
+    revalidatePath(`/work/${slug}`);
   }
 }
 

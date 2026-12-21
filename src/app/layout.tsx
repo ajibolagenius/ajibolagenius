@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Habibi } from "next/font/google";
-import { ThemeScript } from "@/components/theme-script";
+import { Geist, Geist_Mono } from "next/font/google";
 import { LanguageScript } from "@/components/language-script";
 import { SkipLink } from "@/components/skip-link";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
@@ -23,12 +22,6 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const habibi = Habibi({
-  variable: "--font-habibi",
-  subsets: ["latin"],
-  weight: "400",
 });
 
 /**
@@ -71,7 +64,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e64301",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAFAF7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0E0C" },
+  ],
 };
 
 export default function RootLayout({
@@ -82,11 +78,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${habibi.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <ThemeScript />
         <LanguageScript />
       </head>
       <body

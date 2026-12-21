@@ -11,7 +11,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { List, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
 import { SoundToggle } from "@/components/sound-toggle";
 import { useLanguage } from "@/lib/i18n";
@@ -58,7 +57,7 @@ export function TopNav({
 
   const showContact = visibleSections ? visibleSections.includes("connect") : true;
   const links = [
-    { href: "/projects", label: t.nav.work },
+    { href: "/work", label: t.nav.work },
     { href: "/notes", label: t.nav.writing },
     ...(showContact ? [{ href: "/#connect", label: t.nav.contact }] : []),
   ];
@@ -116,7 +115,6 @@ export function TopNav({
               </kbd>
             </button>
             <LanguageToggle className="flex" />
-            <ThemeToggle className="flex text-ink/60 transition-colors duration-[var(--dur-2)] hover:text-ink" />
             <SoundToggle className="hidden text-ink/60 transition-colors duration-[var(--dur-2)] hover:text-ink sm:flex" />
             <button
               type="button"

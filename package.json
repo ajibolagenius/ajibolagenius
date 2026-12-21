@@ -21,7 +21,6 @@
     "@vercel/speed-insights": "^2.0.0",
     "ai": "^7.0.91",
     "clsx": "^2.1.1",
-    "motion": "^14.11.1",
     "next": "16.2.10",
     "posthog-js": "^1.429.5",
     "posthog-node": "^5.52.1",

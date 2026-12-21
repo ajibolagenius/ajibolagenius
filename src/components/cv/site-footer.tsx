@@ -18,7 +18,7 @@ export function SiteFooter({
     <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-ink/10 px-6 py-7 font-mono text-body-xs text-ink/55">
       {availability && (
         <p className="inline-flex items-center gap-2 text-ink">
-          <span aria-hidden className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+          <span aria-hidden className="size-1.5 rounded-full bg-emerald-600" />
           {availability}
         </p>
       )}

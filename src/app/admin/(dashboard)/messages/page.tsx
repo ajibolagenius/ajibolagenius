@@ -73,7 +73,7 @@ export default async function AdminMessagesPage() {
                     </a>
                   )}
                   {msg.reason && (
-                    <span className="rounded bg-ink/5 px-1.5 py-0.5 text-xs text-ink/80 dark:bg-ink/10">
+                    <span className="rounded bg-ink/5 px-1.5 py-0.5 text-xs text-ink/80">
                       {REASON_LABELS[msg.reason] ?? msg.reason}
                     </span>
                   )}

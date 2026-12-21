@@ -97,12 +97,11 @@ function revalidateSite(resourceKey: string) {
   revalidatePath("/work");
   revalidatePath("/work/[slug]", "page");
   revalidatePath("/cv");
-  revalidatePath("/projects");
+  revalidatePath("/work");
   revalidatePath("/licenses");
   // Page-level purge: the sidebar is on every detail page, so purging one slug
   // would leave the rest serving the old copy.
-  revalidatePath("/projects/[slug]", "page");
-  revalidatePath("/sandbox/[slug]", "page");
+  revalidatePath("/work/[slug]", "page");
 }
 
 /**

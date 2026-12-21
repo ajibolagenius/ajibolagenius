@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Portfolio, CV, and sandbox of Ajibola Akelebe — a full-stack engineer and designer building for the web.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fbf5ef",
-    theme_color: "#e64301",
+    background_color: "#FAFAF7",
+    theme_color: "#FAFAF7",
     icons: [
       {
         src: "/icon-192x192.png",

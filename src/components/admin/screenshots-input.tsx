@@ -143,7 +143,7 @@ export function ScreenshotsInput({
               onDragStart={handleDragStart(index)}
               onDragOver={handleDragOver(index)}
               onDragEnd={handleDragEnd}
-              className={`group relative aspect-video cursor-grab overflow-hidden rounded-md border border-neutral-300 active:cursor-grabbing dark:border-neutral-700 ${
+              className={`group relative aspect-video cursor-grab overflow-hidden rounded-md border border-neutral-300 active:cursor-grabbing ${
                 dragIndex === index ? "opacity-50" : ""
               }`}
             >
@@ -199,13 +199,13 @@ export function ScreenshotsInput({
             }
           }}
           placeholder="Paste screenshot URL(s), comma separated"
-          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100"
+          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
         />
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 disabled:opacity-60"
         >
           {uploading ? (
             <Spinner size={14} weight="bold" className="animate-spin" />

@@ -37,7 +37,7 @@ export function Connect({ info }: { info: PersonalInfo | null }) {
       label={t.labels.contact}
       sub={
         <span className="inline-flex items-center gap-2 text-ink">
-          <span aria-hidden className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+          <span aria-hidden className="size-1.5 rounded-full bg-emerald-600" />
           {t.labels.available}
         </span>
       }

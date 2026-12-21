@@ -107,47 +107,32 @@ const nextConfig: NextConfig = {
   },
 
   async redirects() {
+    // Exact sources before their `:path*` source (which also matches zero
+    // segments). `:path*` keeps /<slug>/opengraph-image links working.
+    // The ?from=projects hop breaks loops for browsers that cached the old
+    // permanent /work -> /projects redirect (spec 0001 child 0002).
+    const r = (source: string, destination: string, statusCode: 301 | 307 = 301) => ({
+      source,
+      destination,
+      statusCode,
+    });
     return [
-      // Spec 0002: the CV page listed employers. Temporary until /about
-      // exists at cutover, which repoints these to /about.
-      { source: "/cv", destination: "/", statusCode: 307 },
-      { source: "/cv/", destination: "/", statusCode: 307 },
-      { source: "/cv/:path*", destination: "/", statusCode: 307 },
-      // Exact listing pages FIRST. `:path*` below matches zero segments too,
-      // so it would otherwise swallow a bare /side-projects and drop the
-      // ?type=side that makes the redirect land on the right filter.
-      // Temporary 307 on /work while the CommonGround redesign is in flight
-      // so no new visitors cache the old /projects target.
-      { source: "/work", destination: "/projects", statusCode: 307 },
-      {
-        source: "/side-projects",
-        destination: "/projects?type=side",
-        statusCode: 301,
-      },
-      // `:path*`, not `:slug`: a single-segment param would miss
-      // /work/<slug>/opengraph-image (3 segments) while still catching
-      // /work/opengraph-image (2), leaving already-shared social previews
-      // broken. Query strings are preserved and merged automatically.
-      {
-        source: "/work/:path*",
-        destination: "/projects/:path*",
-        statusCode: 307,
-      },
-      {
-        source: "/side-projects/:path*",
-        destination: "/projects/:path*",
-        statusCode: 301,
-      },
-      {
-        source: "/blog",
-        destination: "/notes",
-        statusCode: 301,
-      },
-      {
-        source: "/blog/:path*",
-        destination: "/notes/:path*",
-        statusCode: 301,
-      },
+      r("/projects", "/work?from=projects"),
+      r("/projects/", "/work?from=projects"),
+      r("/projects/:path*", "/work/:path*?from=projects"),
+      r("/sandbox", "/work?type=sandbox"),
+      r("/sandbox/", "/work?type=sandbox"),
+      r("/sandbox/:path*", "/work/:path*"),
+      r("/side-projects", "/work?type=side"),
+      r("/side-projects/", "/work?type=side"),
+      r("/side-projects/:path*", "/work/:path*"),
+      // Temporary until /about ships (step 8), then 301 to /about (spec 0002).
+      r("/cv", "/", 307),
+      r("/cv/", "/", 307),
+      r("/cv/:path*", "/", 307),
+      r("/blog", "/notes"),
+      r("/blog/", "/notes"),
+      r("/blog/:path*", "/notes/:path*"),
     ];
   },
 };

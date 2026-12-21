@@ -14,11 +14,25 @@ test.describe("Public Routes Smoke Tests", () => {
     await expect(main).toBeVisible();
   });
 
-  test("projects listing page loads", async ({ page }) => {
-    await page.goto("/projects");
+  test("work listing page loads", async ({ page }) => {
+    await page.goto("/work");
     const main = page.locator("#main-content");
-    await expect(main).toBeVisible();
-    await expect(main.locator("h1")).toContainText("Projects");
+    await expect(main.locator("h1")).toContainText("Selected work");
+    await expect(main.locator("ul li a").first()).toBeVisible();
+  });
+
+  test("work detail page loads from the list", async ({ page }) => {
+    await page.goto("/work");
+    const first = page.locator("#main-content ul li a").first();
+    const href = await first.getAttribute("href");
+    await first.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator("#main-content h1")).toBeVisible();
+  });
+
+  test("lab page loads", async ({ page }) => {
+    await page.goto("/lab");
+    await expect(page.locator("#main-content h1")).toContainText("Lab");
   });
 
   test("notes listing page loads", async ({ page }) => {
@@ -26,13 +40,6 @@ test.describe("Public Routes Smoke Tests", () => {
     const main = page.locator("#main-content");
     await expect(main).toBeVisible();
     await expect(main.locator("h1")).toContainText("Notes & Writing");
-  });
-
-  test("sandbox page loads", async ({ page }) => {
-    await page.goto("/sandbox");
-    const main = page.locator("#main-content");
-    await expect(main).toBeVisible();
-    await expect(main.locator("h1")).toContainText("Sandbox");
   });
 
   test("cv redirects home", async ({ page }) => {
@@ -46,6 +53,24 @@ test.describe("Public Routes Smoke Tests", () => {
     await expect(main).toBeVisible();
     await expect(main.locator("h1")).toContainText("Licenses");
   });
+});
+
+test.describe("Redirects (spec 0001 child 0002, spec 0002)", () => {
+  const cases: [string, RegExp][] = [
+    ["/projects", /\/work\?from=projects$/],
+    ["/projects/", /\/work\?from=projects$/],
+    ["/sandbox", /\/work\?type=sandbox$/],
+    ["/side-projects", /\/work\?type=side$/],
+    ["/blog", /\/notes$/],
+    ["/cv", /\/$/],
+  ];
+  for (const [from, to] of cases) {
+    test(`${from} redirects`, async ({ request }) => {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect([301, 307, 308]).toContain(res.status());
+      expect(res.headers()["location"]).toMatch(to);
+    });
+  }
 });
 
 test.describe("Admin Auth Gate Smoke Tests", () => {

@@ -1,48 +1,39 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
+/* Quiet index tokens (spec 0002). Theme follows the visitor's system via
+   light-dark(); there is no toggle, no theme script and no dark: variant. */
 :root {
-  --color-cream: #fbf5ef;
-  --color-ink: #1a0a06;
-  --color-accent: #e64301;
-  --color-panel: #f0e9e3;
-  --color-cream: oklch(97.31% 0.0103 67.71);
-  --color-ink: oklch(16.82% 0.0299 36.9);
-  --color-accent: oklch(61.6% 0.2079 36.56);
-  --color-panel: oklch(93.78% 0.0111 63.36);
-  color-scheme: light;
-}
+  color-scheme: light dark;
+  --bg: light-dark(#FAFAF7, #0E0E0C);
+  --surface: light-dark(#F0EFEA, #1A1A17);
+  --ink: light-dark(#141414, #F2F1EC);
+  --muted: light-dark(#5E5E58, #A3A29B);
+  --line: light-dark(#E2E1DA, #2A2A26);
+  --accent: #FF4A26;
+  --accent-text: light-dark(#C8361A, #FF4A26);
+  --radius: 10px;
 
-.dark {
-  --color-cream: #17120f;
-  --color-ink: #f5ede6;
-  --color-accent: #ff6a3d;
-  --color-panel: #221c18;
-  --color-cream: oklch(18.73% 0.0102 52.83);
-  --color-ink: oklch(95.04% 0.0128 63.92);
-  --color-accent: oklch(70.39% 0.1915 37.13);
-  --color-panel: oklch(23.2% 0.0121 55.72);
-  color-scheme: dark;
-}
-
-@media (color-gamut: p3) {
-  :root {
-    --color-accent: oklch(61.6% 0.228 36.56);
-  }
-  .dark {
-    --color-accent: oklch(70.39% 0.21 37.13);
-  }
+  /* Legacy names, so pages not yet rebuilt still read the new palette. */
+  --color-cream: var(--bg);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent-text);
+  --color-panel: var(--surface);
 }
 
 @theme inline {
-  --color-cream: var(--color-cream);
-  --color-ink: var(--color-ink);
-  --color-accent: var(--color-accent);
-  --color-panel: var(--color-panel);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent-text);
+  --color-accent-fill: var(--accent);
+  --color-cream: var(--bg);
+  --color-panel: var(--surface);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-habibi);
+  --font-display: var(--font-geist-sans);
+  --radius-q: var(--radius);
 }
 
 /* ── Motion language ───────────────────────────────────────────────────────
@@ -463,25 +454,6 @@ body {
  * therefore not available; everything here is a change within one document.
  * ------------------------------------------------------------------------ */
 
-/* Theme toggle: circular reveal from the button. */
-html[data-vt="theme"]::view-transition-old(root) {
-  animation: none;
-}
-
-html[data-vt="theme"]::view-transition-new(root) {
-  animation: theme-reveal var(--dur-4) var(--ease-out-expo) both;
-  z-index: 1;
-}
-
-@keyframes theme-reveal {
-  from {
-    clip-path: circle(0% at var(--vt-x) var(--vt-y));
-  }
-  to {
-    clip-path: circle(150% at var(--vt-x) var(--vt-y));
-  }
-}
-
 /* The body's own 0.2s bg/colour transition fights the snapshot. */
 html[data-vt] body {
   transition: none;
@@ -752,26 +724,9 @@ html[data-vt="project-route"] .page-enter {
     margin: 12mm;
   }
 
-  /* Paper is light, whatever the screen was. ThemeScript flips to dark on its
-     own after 18:00, so this is not an edge case — it is what an evening
-     "Download PDF" produced.
-
-     The tokens are re-pointed rather than body's background and colour being
-     overridden, which is what this rule used to do: that lit the text light-on
-     -light while every `bg-cream` / `text-ink` utility underneath still
-     resolved to the dark palette, so the CV printed as a black sheet with
-     near-invisible headings. Moving the fix to the tokens means every utility
-     downstream follows. */
-  html.dark {
+  /* Paper is light, whatever the screen is. */
+  :root {
     color-scheme: light;
-    --color-cream: #fbf5ef;
-    --color-ink: #1a0a06;
-    --color-accent: #e64301;
-    --color-panel: #f0e9e3;
-    --color-cream: oklch(97.31% 0.0103 67.71);
-    --color-ink: oklch(16.82% 0.0299 36.9);
-    --color-accent: oklch(61.6% 0.2079 36.56);
-    --color-panel: oklch(93.78% 0.0111 63.36);
   }
 
   * {

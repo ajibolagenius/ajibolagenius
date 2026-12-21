@@ -54,7 +54,7 @@ function draftList(draft: Draft | undefined, name: string, fallback?: string[]) 
 }
 
 const inputClass =
-  "rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100";
+  "rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900";
 const labelClass = "flex flex-col gap-1 text-sm font-medium";
 
 function Datalist({ id, options }: { id: string; options: string[] }) {
@@ -278,7 +278,7 @@ export function ProjectForm({
         {isSandbox ? (
           <p className="col-span-2 text-xs text-neutral-500">
             Sandbox toys are code-registered by slug (see{" "}
-            <code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">
+            <code className="rounded bg-neutral-100 px-1">
               sandbox-experiments.ts
             </code>
             ). Showcase Type is unused here.
@@ -366,7 +366,7 @@ export function ProjectForm({
         </label>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-md border border-neutral-200 p-4 dark:border-neutral-800">
+      <div className="flex flex-col gap-2 rounded-md border border-neutral-200 p-4">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Case study facts (max 8)</span>
           <button
@@ -427,7 +427,7 @@ export function ProjectForm({
                       setFacts(next);
                     }
                   }}
-                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30 dark:hover:bg-neutral-800"
+                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30"
                 >
                   ↑
                 </button>
@@ -444,7 +444,7 @@ export function ProjectForm({
                       setFacts(next);
                     }
                   }}
-                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30 dark:hover:bg-neutral-800"
+                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30"
                 >
                   ↓
                 </button>
@@ -454,7 +454,7 @@ export function ProjectForm({
                   onClick={() => {
                     setFacts(facts.filter((_, i) => i !== index));
                   }}
-                  className="px-2.5 py-1 text-xs text-red-500 border rounded hover:bg-red-50 dark:hover:bg-red-950/30"
+                  className="px-2.5 py-1 text-xs text-red-500 border rounded hover:bg-red-50"
                 >
                   ✕
                 </button>
@@ -579,7 +579,7 @@ export function ProjectForm({
         type="submit"
         disabled={pending}
         aria-busy={pending || undefined}
-        className="mt-2 self-start rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-progress disabled:opacity-60 dark:bg-neutral-100 dark:text-neutral-900"
+        className="mt-2 self-start rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-progress disabled:opacity-60"
       >
         {pending
           ? "Saving…"

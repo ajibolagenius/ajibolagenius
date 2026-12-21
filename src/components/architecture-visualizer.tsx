@@ -422,7 +422,7 @@ export function ZoraArchitectureShowcase() {
                   </span>
                   <span
                     className={`font-semibold ${
-                      isCurrent ? "text-emerald-600 dark:text-emerald-400" : "text-ink/40"
+                      isCurrent ? "text-emerald-600" : "text-ink/40"
                     }`}
                   >
                     {st.latency}
