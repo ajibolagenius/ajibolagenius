@@ -14,13 +14,14 @@ const btn =
   "inline-flex min-h-11 items-center text-muted transition-colors duration-150 hover:text-ink md:min-h-0";
 
 /** Search, Ask AI, language and sound: shared by the footer and mobile menu. */
-export function UtilitiesRow({ className = "" }: { className?: string }) {
+export function UtilitiesRow({ className = "", onOpen }: { className?: string; onOpen?: () => void }) {
   const isMac = useSyncExternalStore(noop, () => /mac/i.test(navigator.userAgent), () => true);
   const soundOn = useSyncExternalStore(subscribeSound, () => sound.isEnabled(), () => false);
   const { locale, toggleLocale } = useLanguage();
 
   const fire = (event: string) => {
     sound.playTap();
+    onOpen?.(); // the mobile menu is a modal with a focus trap: close it first
     window.dispatchEvent(new CustomEvent(event));
   };
 

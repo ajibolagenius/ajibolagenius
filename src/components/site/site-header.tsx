@@ -73,7 +73,7 @@ export function SiteHeader() {
           <nav aria-label="Primary" className="my-auto flex flex-col gap-4 text-[32px] font-semibold">
             {links(() => setOpen(false))}
           </nav>
-          <UtilitiesRow />
+          <UtilitiesRow onOpen={() => setOpen(false)} />
         </div>
       )}
     </header>

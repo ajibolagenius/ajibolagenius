@@ -138,7 +138,7 @@ export function ProjectForm({
 
   // Fact edits change a hidden input, which fires no change event: save here.
   const updateFacts = (next: ProjectFact[]) => {
-    updateFacts(next);
+    setFacts(next);
     clearError("facts");
     saveDraft(next);
   };

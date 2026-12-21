@@ -90,7 +90,8 @@ export async function submitContactMessage(
     if (
       phone.length < 5 ||
       phone.length > 32 ||
-      !/^[0-9+()\s.-]+$/.test(phone)
+      !/^[0-9+()\s.-]+$/.test(phone) ||
+      !/\d/.test(phone)
     ) {
       fieldErrors.phone = "Please enter a valid phone number.";
     }

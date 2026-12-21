@@ -28,6 +28,27 @@ export interface WorkItem {
   cover: string | null;
 }
 
+/**
+ * next.config.ts images.remotePatterns and the CSP img-src allow only Supabase
+ * storage and Unsplash. Any other URL saved in admin would throw in next/image,
+ * so it is dropped here instead of breaking the page.
+ */
+function isRenderableImage(url: unknown): url is string {
+  if (typeof url !== "string") return false;
+  if (url.startsWith("/")) return true;
+  try {
+    const u = new URL(url);
+    return (
+      u.protocol === "https:" &&
+      ((u.hostname.endsWith(".supabase.co") && u.pathname.startsWith("/storage/v1/object/public/")) ||
+        u.hostname === "unsplash.com" ||
+        u.hostname.endsWith(".unsplash.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 const byDateAsc = (a: WorkItem, b: WorkItem) =>
   a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
 const byDateDesc = (a: WorkItem, b: WorkItem) =>
@@ -41,12 +62,12 @@ const loadFullWorkSet = cache(async (): Promise<WorkItem[]> => {
       "id, slug, name, kind, status, sector, service, date, featured, screenshots, facts, duration, role_title",
     )
     .in("kind", WORK_KINDS);
-  if (error) console.error("listWork: projects query failed:", error.message);
+  if (error) throw new Error(`listWork: projects query failed: ${error.message}`);
 
   return (data ?? [])
     .filter((row) => row.kind !== "sandbox" || hasSandboxExperiment(row.slug))
     .map((row) => {
-      const screenshots: string[] = Array.isArray(row.screenshots) ? row.screenshots : [];
+      const screenshots: string[] = (Array.isArray(row.screenshots) ? row.screenshots : []).filter(isRenderableImage);
       const date: string = row.date || "";
       return {
         id: row.id,
@@ -95,11 +116,12 @@ export async function getWorkNeighbors(slug: string) {
 /** Long form fields for the AC-12 case study; fetched only on the detail page. */
 export const getCaseStudy = cache(async (slug: string) => {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("projects")
     .select("description, problem, solution, outcome, live_url, github_url, tech_details, showcase_type")
     .eq("slug", slug)
     .maybeSingle();
+  if (error) throw new Error(`getCaseStudy: projects query failed: ${error.message}`);
   return {
     summary: (data?.description as string) || "",
     problem: (data?.problem as string) || "",
