@@ -92,7 +92,7 @@ body {
 /* There was no global focus style at all — the site relied on the UA default
    outline against cream / #17120f. Squared 2px accent, on brand. */
 :focus-visible {
-  outline: 2px solid var(--color-accent-fill);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
