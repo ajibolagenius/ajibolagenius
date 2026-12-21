@@ -54,7 +54,7 @@ function draftList(draft: Draft | undefined, name: string, fallback?: string[]) 
 }
 
 const inputClass =
-  "rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900";
+  "rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-accent-fill";
 const labelClass = "flex flex-col gap-1 text-sm font-medium";
 
 function Datalist({ id, options }: { id: string; options: string[] }) {
@@ -97,18 +97,6 @@ export function ProjectForm({
   const resolvedKind =
     draftField(draft, "kind", project?.kind ?? "client") ?? "client";
   const draftToken = draft ? "draft" : "empty";
-  const [kind, setKind] = useState(resolvedKind);
-  const [kindToken, setKindToken] = useState(draftToken);
-  if (kindToken !== draftToken) {
-    setKindToken(draftToken);
-    setKind(resolvedKind);
-  }
-  const formRef = useRef<HTMLFormElement>(null);
-  const saveTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const isSandbox = kind === "sandbox";
-  const [pending, startTransition] = useTransition();
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
   const initialFacts: ProjectFact[] = (() => {
     if (draft?.facts) {
       try {
@@ -119,16 +107,48 @@ export function ProjectForm({
     return project?.facts ?? [];
   })();
   const [facts, setFacts] = useState<ProjectFact[]>(initialFacts);
+  const [kind, setKind] = useState(resolvedKind);
+  const [kindToken, setKindToken] = useState(draftToken);
+  if (kindToken !== draftToken) {
+    setKindToken(draftToken);
+    setKind(resolvedKind);
+    setFacts(initialFacts);
+  }
+  const formRef = useRef<HTMLFormElement>(null);
+  const saveTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const isSandbox = kind === "sandbox";
+  const [pending, startTransition] = useTransition();
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const handleFormChange = () => {
+
+  const clearError = (name: string) =>
+    setFieldErrors((prev) => {
+      if (!(name in prev)) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+
+  const saveDraft = (factsOverride?: ProjectFact[]) => {
     if (!draftKey || project || !formRef.current) return;
+    const data = Object.fromEntries(new FormData(formRef.current).entries()) as Draft;
+    if (factsOverride) data.facts = JSON.stringify(factsOverride);
+    window.localStorage.setItem(draftKey, JSON.stringify(data));
+  };
+
+  // Fact edits change a hidden input, which fires no change event: save here.
+  const updateFacts = (next: ProjectFact[]) => {
+    updateFacts(next);
+    clearError("facts");
+    saveDraft(next);
+  };
+
+  const handleFormChange = (event: FormEvent<HTMLFormElement>) => {
+    const name = (event.target as HTMLInputElement).name;
+    if (name) clearError(name);
+    if (!draftKey || project) return;
     if (saveTimeout.current) clearTimeout(saveTimeout.current);
-    saveTimeout.current = setTimeout(() => {
-      const data = Object.fromEntries(
-        new FormData(formRef.current!).entries(),
-      ) as Draft;
-      window.localStorage.setItem(draftKey, JSON.stringify(data));
-    }, 400);
+    saveTimeout.current = setTimeout(() => saveDraft(), 400);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -374,7 +394,7 @@ export function ProjectForm({
             disabled={facts.length >= 8}
             onClick={() => {
               if (facts.length < 8) {
-                setFacts([...facts, { label: "", value: "" }]);
+                updateFacts([...facts, { label: "", value: "" }]);
               }
             }}
             className="text-xs font-medium text-accent hover:underline disabled:opacity-40"
@@ -398,7 +418,7 @@ export function ProjectForm({
                   onChange={(e) => {
                     const next = [...facts];
                     next[index] = { ...next[index], label: e.target.value };
-                    setFacts(next);
+                    updateFacts(next);
                   }}
                   className={`w-1/3 ${inputClass}`}
                 />
@@ -410,7 +430,7 @@ export function ProjectForm({
                   onChange={(e) => {
                     const next = [...facts];
                     next[index] = { ...next[index], value: e.target.value };
-                    setFacts(next);
+                    updateFacts(next);
                   }}
                   className={`flex-1 ${inputClass}`}
                 />
@@ -424,10 +444,10 @@ export function ProjectForm({
                       const temp = next[index - 1];
                       next[index - 1] = next[index];
                       next[index] = temp;
-                      setFacts(next);
+                      updateFacts(next);
                     }
                   }}
-                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30"
+                  className="px-2 py-1 text-xs border rounded hover:bg-surface disabled:opacity-30"
                 >
                   ↑
                 </button>
@@ -441,10 +461,10 @@ export function ProjectForm({
                       const temp = next[index + 1];
                       next[index + 1] = next[index];
                       next[index] = temp;
-                      setFacts(next);
+                      updateFacts(next);
                     }
                   }}
-                  className="px-2 py-1 text-xs border rounded hover:bg-neutral-100 disabled:opacity-30"
+                  className="px-2 py-1 text-xs border rounded hover:bg-surface disabled:opacity-30"
                 >
                   ↓
                 </button>
@@ -452,7 +472,7 @@ export function ProjectForm({
                   type="button"
                   title="Remove fact"
                   onClick={() => {
-                    setFacts(facts.filter((_, i) => i !== index));
+                    updateFacts(facts.filter((_, i) => i !== index));
                   }}
                   className="px-2.5 py-1 text-xs text-red-500 border rounded hover:bg-red-50"
                 >

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, X } from "@phosphor-icons/react/dist/ssr";
 
 const inputClass =
-  "flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900";
+  "flex-1 rounded-md border border-line px-3 py-2 text-sm outline-none focus:border-accent-fill";
 
 export function BulletListInput({
   name,
@@ -53,7 +53,7 @@ export function BulletListInput({
       <button
         type="button"
         onClick={addItem}
-        className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-900"
+        className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-muted hover:text-ink"
       >
         <Plus size={14} />
         Add bullet

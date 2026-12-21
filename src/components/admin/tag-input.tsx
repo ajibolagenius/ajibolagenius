@@ -51,18 +51,18 @@ export function TagInput({
   return (
     <div className="flex flex-col gap-1.5">
       <input type="hidden" name={name} value={tags.join(", ")} />
-      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-neutral-300 px-2 py-1.5 focus-within:border-neutral-900">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-line px-2 py-1.5 focus-within:border-accent-fill">
         {tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 rounded bg-neutral-100 px-2 py-0.5 text-xs font-medium"
+            className="inline-flex items-center gap-1 rounded bg-surface px-2 py-0.5 text-xs font-medium text-ink"
           >
             {tag}
             <button
               type="button"
               onClick={() => removeTag(tag)}
               aria-label={`Remove ${tag}`}
-              className="text-neutral-500 hover:text-neutral-900"
+              className="text-muted hover:text-ink"
             >
               <X size={10} weight="bold" />
             </button>

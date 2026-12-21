@@ -52,8 +52,13 @@ const projectValidationSchema = z
       .trim()
       .min(1, "Date is required")
       .refine(
-        (val) => /^\d{4}-\d{2}(-\d{2})?$/.test(val),
-        "Month/year format must be YYYY-MM",
+        (val) => {
+          const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+          if (!m) return false;
+          const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+          return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+        },
+        "Enter a real month and year (YYYY-MM)",
       ),
     sector: z.string().trim().max(40, "Sector must be 40 characters or less"),
     service: z.string().trim().max(40, "Service must be 40 characters or less"),
@@ -119,10 +124,8 @@ function projectInputFromForm(formData: FormData): ProjectInput {
   if (/^\d{4}-\d{2}$/.test(rawDate)) {
     normalizedDate = `${rawDate}-01`;
   }
-  const dateObj = new Date(normalizedDate);
-  const derivedYear = !isNaN(dateObj.getTime())
-    ? String(dateObj.getUTCFullYear())
-    : String(new Date().getUTCFullYear());
+  // The schema only accepts a real YYYY-MM-DD, so the year is its first four digits.
+  const derivedYear = normalizedDate.slice(0, 4);
 
   return {
     slug: String(formData.get("slug") ?? "").trim(),

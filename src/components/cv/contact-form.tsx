@@ -103,6 +103,16 @@ export function ContactForm({ defaultReason = "" }: { defaultReason?: string }) 
         </label>
       ))}
       <label className="flex flex-col gap-1.5 font-mono text-body-xs text-ink/55">
+        {t.contact.phonePlaceholder}
+        <input
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          suppressHydrationWarning
+          className="w-full border border-ink/10 bg-ink/5 px-4 py-3 font-sans text-body-s text-ink outline-none focus:border-accent"
+        />
+      </label>
+      <label className="flex flex-col gap-1.5 font-mono text-body-xs text-ink/55">
         {t.contact.reasonPlaceholder}
         <select
           name="reason"
