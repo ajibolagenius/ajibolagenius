@@ -67,9 +67,6 @@ export function TopNav({
   const openPalette = () =>
     window.dispatchEvent(new CustomEvent("open-command-palette"));
 
-  const cvButton =
-    "flex items-center bg-ink px-3 py-1.5 font-mono text-body-xs text-cream whitespace-nowrap transition-colors duration-[var(--dur-2)] hover:bg-accent active:scale-[0.98]";
-
   return (
     <div className="sticky top-0 z-40 bg-cream/90 backdrop-blur">
       <nav className="relative mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
@@ -105,10 +102,6 @@ export function TopNav({
               </li>
             ))}
           </ul>
-
-          <Link href="/cv" className={cvButton}>
-            {t.nav.cv} ↗
-          </Link>
 
           <div className="flex items-center gap-2.5 sm:border-l sm:border-ink/10 sm:pl-4">
             <button

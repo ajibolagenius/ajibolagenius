@@ -108,6 +108,11 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // Spec 0002: the CV page listed employers. Temporary until /about
+      // exists at cutover, which repoints these to /about.
+      { source: "/cv", destination: "/", statusCode: 307 },
+      { source: "/cv/", destination: "/", statusCode: 307 },
+      { source: "/cv/:path*", destination: "/", statusCode: 307 },
       // Exact listing pages FIRST. `:path*` below matches zero segments too,
       // so it would otherwise swallow a bare /side-projects and drop the
       // ?type=side that makes the redirect land on the right filter.

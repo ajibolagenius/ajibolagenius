@@ -23,9 +23,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  GitCommit,
   CheckCircle,
-  DownloadSimple,
   Envelope,
 } from "@phosphor-icons/react/dist/ssr";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -57,18 +55,6 @@ interface RecommendNoteOutput {
   reason?: string;
 }
 
-interface LiveStatusOutput {
-  teaching: string;
-  location: string;
-  availability: string;
-  latestCommit?: {
-    repo: string;
-    message: string;
-    relativeTime: string;
-    url: string;
-  } | null;
-}
-
 interface JobMatchOutput {
   roleTitle: string;
   matchScore: number;
@@ -85,7 +71,7 @@ interface JobMatchOutput {
     liveUrl?: string | null;
     githubUrl?: string | null;
   }>;
-  /** Derived from the experience rows; null when none carry a parseable year. */
+  /** Derived from practice areas; null when unavailable. */
   yearsExperience: string | null;
   education: string;
   summaryVerdict: string;
@@ -95,7 +81,7 @@ const STARTER_PROMPTS = [
   "⚡ Match My Job Description / Role",
   "What tech stack & architecture does Ajibola specialize in?",
   "Showcase featured client projects & case studies",
-  "What is Ajibola working on right now?",
+  "What does Ajibola build?",
   "What has he written about marketplaces & engineering?",
   "How can we collaborate or hire him for advisory/builds?",
 ];
@@ -231,7 +217,6 @@ export function AiAssistant() {
     }
     if (pathname === "/projects") return "Browsing: All Projects";
     if (pathname === "/notes") return "Browsing: Notes & Articles";
-    if (pathname === "/cv") return "Viewing: Printable CV";
     return null;
   }, [pathname]);
 
@@ -500,52 +485,6 @@ export function AiAssistant() {
                     }
 
                     if (
-                      toolPart.type === "tool-getLiveStatus" &&
-                      toolPart.state === "output-available" &&
-                      toolPart.output &&
-                      typeof toolPart.output === "object"
-                    ) {
-                      const statusOutput = toolPart.output as LiveStatusOutput;
-                      return (
-                        <div
-                          key={i}
-                          className="my-1.5 flex flex-col gap-1.5 border border-emerald-500/20 bg-emerald-500/5 p-3 text-body-xs shadow-xs"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="relative flex h-2 w-2 items-center justify-center"
-                              aria-hidden
-                            >
-                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/75 opacity-75" />
-                              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                            </span>
-                            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                              Active Status
-                            </span>
-                          </div>
-                          <p className="font-medium text-ink">
-                            {statusOutput.teaching}
-                          </p>
-                          {statusOutput.latestCommit && (
-                            <div className="flex items-center gap-1.5 font-mono text-[11px] text-ink/70">
-                              <GitCommit
-                                size={13}
-                                className="shrink-0 text-accent"
-                              />
-                              <span className="truncate">
-                                {statusOutput.latestCommit.repo}:{" "}
-                                {statusOutput.latestCommit.message}
-                              </span>
-                              <span className="shrink-0 text-ink/40">
-                                ({statusOutput.latestCommit.relativeTime})
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-
-                    if (
                       toolPart.type === "tool-matchJobDescription" &&
                       toolPart.state === "output-available" &&
                       toolPart.output &&
@@ -696,13 +635,6 @@ export function AiAssistant() {
 
                           {/* Action CTA Bar */}
                           <div className="flex items-center gap-2 border-t border-ink/8 pt-2">
-                            <Link
-                              href="/cv"
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 bg-ink px-2.5 py-1.5 font-mono text-[11px] font-medium text-cream transition-colors hover:bg-accent"
-                            >
-                              <DownloadSimple size={12} weight="bold" />
-                              <span>View / Print CV</span>
-                            </Link>
                             <Link
                               href="/#connect"
                               className="inline-flex flex-1 items-center justify-center gap-1.5 border border-ink/20 px-2.5 py-1.5 font-mono text-[11px] font-medium text-ink transition-colors hover:border-ink"

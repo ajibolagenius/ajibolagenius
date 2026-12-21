@@ -17,7 +17,6 @@ import {
   Certificate,
   ChatCircle,
   Copy,
-  DownloadSimple,
   Flask,
   Folder,
   GithubLogo,
@@ -25,12 +24,9 @@ import {
   LinkedinLogo,
   MagnifyingGlass,
   Moon,
-  Pulse,
   Radio,
   Sparkle,
-  Stack,
   Sun,
-  UserCircle,
   X,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
@@ -363,16 +359,6 @@ export function CommandPalette() {
         onSelect: handleOpenAiAssistant,
       },
       {
-        id: "action-download-cv",
-        title: "Open Printable CV",
-        subtitle: "Standardized curriculum vitae ready for print or PDF",
-        group: "Quick Actions",
-        icon: DownloadSimple,
-        badge: "CV",
-        keywords: ["cv", "resume", "pdf", "download", "print", "curriculum"],
-        onSelect: () => handleNavigate("/cv"),
-      },
-      {
         id: "action-toggle-vintage-radio",
         title: "Toggle Vintage Radio (Play / Pause)",
         subtitle: "Background vintage Nigerian classics (Highlife, Jùjú, Afrobeat)",
@@ -440,22 +426,6 @@ export function CommandPalette() {
       });
     }
 
-    // Live Activity API
-    items.push({
-      id: "action-now-api",
-      title: "View Live Activity (Personal API)",
-      subtitle: "GET /api/now — teaching status, commit, local time",
-      group: "Quick Actions",
-      icon: Pulse,
-      badge: "API",
-      external: true,
-      keywords: ["now", "live", "activity", "api", "teaching", "status", "commit", "lagos"],
-      onSelect: () => {
-        close();
-        window.open("/api/now", "_blank");
-      },
-    });
-
     // Pages & Sections
     items.push(
       {
@@ -499,16 +469,6 @@ export function CommandPalette() {
         onSelect: () => handleNavigate("/sandbox"),
       },
       {
-        id: "nav-cv",
-        title: "Curriculum Vitae",
-        subtitle: "Standalone full-length CV",
-        group: "Pages & Sections",
-        icon: Briefcase,
-        badge: "Page",
-        keywords: ["cv", "resume", "career", "history"],
-        onSelect: () => handleNavigate("/cv"),
-      },
-      {
         id: "nav-licenses",
         title: "Licenses & Certifications",
         subtitle: "Verified credentials and certifications",
@@ -517,46 +477,6 @@ export function CommandPalette() {
         badge: "Page",
         keywords: ["licenses", "certifications", "credentials", "badges"],
         onSelect: () => handleNavigate("/licenses"),
-      },
-      {
-        id: "nav-about",
-        title: "About Me",
-        subtitle: "Background, values, and principles",
-        group: "Pages & Sections",
-        icon: UserCircle,
-        badge: "Section",
-        keywords: ["about", "bio", "background", "story"],
-        onSelect: () => handleNavigate("/cv"),
-      },
-      {
-        id: "nav-experience",
-        title: "Experience",
-        subtitle: "Engineering and instructor track record",
-        group: "Pages & Sections",
-        icon: Briefcase,
-        badge: "Section",
-        keywords: ["experience", "jobs", "companies", "instructor", "lagos data school", "aptech", "deejoft"],
-        onSelect: () => handleNavigate("/#experience"),
-      },
-      {
-        id: "nav-education",
-        title: "Education",
-        subtitle: "Academic degree and background",
-        group: "Pages & Sections",
-        icon: Certificate,
-        badge: "Section",
-        keywords: ["education", "degree", "university", "academic"],
-        onSelect: () => handleNavigate("/cv"),
-      },
-      {
-        id: "nav-skills",
-        title: "Skills & Tech Stack",
-        subtitle: "Frontend, backend, databases, and tools",
-        group: "Pages & Sections",
-        icon: Stack,
-        badge: "Section",
-        keywords: ["skills", "stack", "tools", "technologies", "react", "nextjs", "typescript", "node", "tailwind"],
-        onSelect: () => handleNavigate("/cv"),
       },
       {
         id: "nav-connect",

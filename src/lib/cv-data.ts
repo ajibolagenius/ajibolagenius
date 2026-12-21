@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   Certification,
   EducationEntry,
-  ExperienceEntry,
   Language,
   PersonalInfo,
   Recommendation,
@@ -15,7 +14,6 @@ import type {
 export const DEFAULT_SECTION_ORDER = [
   "featured-work",
   "about",
-  "experience",
   "education",
   "certifications",
   "skills",
@@ -36,7 +34,6 @@ export const getCvData = cache(async () => {
   const [
     personalInfo,
     skills,
-    experience,
     education,
     certifications,
     languages,
@@ -45,10 +42,6 @@ export const getCvData = cache(async () => {
   ] = await Promise.all([
     supabase.from("personal_info").select("*").eq("id", 1).single(),
     supabase.from("skills").select("*").order("order", { ascending: true }),
-    supabase
-      .from("experience_entries")
-      .select("*")
-      .order("sort_order", { ascending: true }),
     supabase
       .from("education_entries")
       .select("*")
@@ -79,7 +72,6 @@ export const getCvData = cache(async () => {
   return {
     personalInfo: personalInfo.data as PersonalInfo | null,
     skills: (skills.data ?? []) as Skill[],
-    experience: (experience.data ?? []) as ExperienceEntry[],
     education: (education.data ?? []) as EducationEntry[],
     certifications: (certifications.data ?? []) as Certification[],
     languages: (languages.data ?? []) as Language[],

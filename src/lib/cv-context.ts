@@ -1,7 +1,7 @@
 import { getCvData } from "@/lib/cv-data";
 import { createClient } from "@/lib/supabase/server";
 import { kindMeta } from "@/lib/project-kind";
-import { getLatestGitHubActivity } from "@/lib/github-activity";
+import { listPracticeAreas, practiceYears } from "@/lib/practice";
 
 interface ContextProject {
   slug: string;
@@ -31,18 +31,20 @@ interface ContextNote {
  * from the same Supabase-backed data the site itself renders.
  *
  * Includes deep project case studies (problems, solutions, architecture),
- * published technical writings (notes), real-time live activity, and current
+ * published technical writings (notes), practice areas, and current
  * page context so the AI can serve as a comprehensive portfolio concierge.
  */
 export async function buildAssistantContext(currentPath?: string): Promise<string> {
   const supabase = await createClient();
 
   const [
-    { personalInfo: info, skills, experience, education, certifications, languages },
+    { personalInfo: info, skills, education, certifications, languages },
+    practice,
     { data: projectRows },
     { data: noteRows },
   ] = await Promise.all([
     getCvData(),
+    listPracticeAreas(),
     supabase
       .from("projects")
       .select("slug, name, description, kind, category, tags, problem, solution, live_url, github_url, year")
@@ -94,41 +96,16 @@ export async function buildAssistantContext(currentPath?: string): Promise<strin
     );
   }
 
-  // 3. Real-time Live Activity & Current Role
-  const liveActivity = await getLatestGitHubActivity(info?.social?.github).catch(() => null);
-  const activeJob =
-    experience.find((e) => e.end_date.toLowerCase() === "present") ||
-    experience[0];
-
-  const liveLines: string[] = ["# Live Status (Right Now)"];
-  if (activeJob) {
-    liveLines.push(
-      `Current Role: ${activeJob.role_title} at ${activeJob.company} (${activeJob.employment_type}, since ${activeJob.start_date})`,
-    );
-  }
-  liveLines.push("Location: Lagos, Nigeria (West Africa Time, UTC+1)");
-  if (liveActivity) {
-    liveLines.push(
-      `Latest Public Commit: ${liveActivity.repoShort} — "${liveActivity.message}" (${liveActivity.relativeTime})`,
-    );
-  }
-  sections.push(liveLines.join("\n"));
-
-  // 4. Core Skills
+  // 3. Core Skills
   if (skills.length > 0) {
     sections.push(`# Technical Skills & Specializations\n${skills.map((s) => s.name).join(", ")}`);
   }
 
-  // 5. Work & Teaching Experience
-  if (experience.length > 0) {
+  // 4. Practice areas (the only public career history; no employers)
+  if (practice.length > 0) {
     sections.push(
-      `# Experience & Teaching History\n${experience
-        .map((e) => {
-          const bullets = e.bullets?.length
-            ? `\n${e.bullets.map((b) => `  - ${b}`).join("\n")}`
-            : "";
-          return `- ${e.company} — ${e.role_title} (${e.employment_type}, ${e.start_date} to ${e.end_date})${e.body ? `\n  ${e.body}` : ""}${bullets}`;
-        })
+      `# Practice Areas\n${practice
+        .map((p) => `- ${p.title} (${practiceYears(p)}): ${p.summary}${p.tools.length ? ` [Tools: ${p.tools.join(", ")}]` : ""}`)
         .join("\n")}`,
     );
   }
@@ -190,10 +167,10 @@ export async function buildAssistantContext(currentPath?: string): Promise<strin
   // 9. Navigation Reference
   sections.push(
     `# Internal Site Navigation Links
-- Homepage sections: [Featured Work](/#featured-work), [Experience](/#experience), [Notes](/#notes), [Contact Form](/#connect). About, education, skills and languages are on the [CV](/cv)
+- Homepage sections: [Featured Work](/#featured-work), [Notes](/#notes), [Contact Form](/#connect)
 - Projects: Browse all at [/projects](/projects), or individual case studies at /projects/[slug] (e.g. [/projects/zora-market](/projects/zora-market), [/projects/anc](/projects/anc), [/projects/nego-empire](/projects/nego-empire), [/projects/vibe-secure-me](/projects/vibe-secure-me))
 - Technical Writing: Browse all at [/notes](/notes), or individual articles at /notes/[slug] (e.g. [/notes/nego-empire-build-story](/notes/nego-empire-build-story), [/notes/how-this-portfolio-was-built](/notes/how-this-portfolio-was-built))
-- Standalone Printable CV: [/cv](/cv)
+- CV: available on request through the [Contact Form](/#connect)
 - Experimental Sandbox: [/sandbox](/sandbox)`,
   );
 

@@ -4,15 +4,14 @@ import { JsonLd } from "@/components/json-ld";
 import { TopNav } from "@/components/cv/top-nav";
 import { Hero } from "@/components/cv/hero";
 import { FeaturedWork } from "@/components/cv/featured-work";
-import { Experience } from "@/components/cv/experience";
 import { Recommendations } from "@/components/cv/recommendations";
 import { Connect } from "@/components/cv/connect";
 import { Owe } from "@/components/cv/owe";
 import { SiteFooter } from "@/components/cv/site-footer";
 import { FeaturedNotes } from "@/components/cv/featured-notes";
 import { getFeaturedNotes } from "@/lib/notes";
-import { getSidebarStats } from "@/lib/sidebar-stats";
 import { siteUrl } from "@/lib/site-url";
+import { LISTED_KINDS } from "@/lib/project-kind";
 import type { Metadata } from "next";
 import type { Project } from "@/types/project";
 
@@ -83,10 +82,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const supabase = await createClient();
   const [
-    { personalInfo, experience, recommendations, visibleSections },
+    { personalInfo, recommendations, visibleSections },
     { data: featured },
     featuredNotes,
-    stats,
+    { count: projectCount },
   ] = await Promise.all([
     getCvData(),
     // Client work leads, side projects follow — the order the old reel used.
@@ -98,13 +97,13 @@ export default async function HomePage() {
       .order("kind", { ascending: true })
       .order("created_at", { ascending: false }),
     getFeaturedNotes(2),
-    getSidebarStats(),
+    supabase
+      .from("projects")
+      .select("id", { count: "exact", head: true })
+      .in("kind", LISTED_KINDS),
   ]);
 
   const show = (key: string) => visibleSections.includes(key);
-  const current = experience.filter(
-    (e) => e.end_date.toLowerCase() === "present",
-  );
 
   return (
     <>
@@ -130,17 +129,16 @@ export default async function HomePage() {
         className="page-enter flex-1 focus:outline-none"
       >
         <div className="mx-auto w-full min-w-0 max-w-5xl px-6">
-          <Hero info={personalInfo} current={current} stats={stats} />
+          <Hero info={personalInfo} />
           {show("featured-work") && (
             <FeaturedWork
               projects={(featured as Project[] | null) ?? []}
-              total={stats.projectCount}
+              total={projectCount ?? null}
             />
           )}
           {show("recommendations") && (
             <Recommendations items={recommendations} />
           )}
-          {show("experience") && <Experience entries={experience} />}
           {show("featured-work") && <FeaturedNotes notes={featuredNotes} />}
           {show("connect") && <Connect info={personalInfo} />}
           <Owe />

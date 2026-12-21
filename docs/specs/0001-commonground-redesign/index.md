@@ -1,7 +1,7 @@
 # 0001. Redesign the site on the CommonGround design
 
 **Date**: 2026-11-10
-**Status**: Accepted
+**Status**: Superseded by [0002](../0002-quiet-index-redesign/index.md)
 
 ## Summary
 

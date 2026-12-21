@@ -8,10 +8,8 @@ import { z } from "zod";
 import type { NextRequest } from "next/server";
 import { buildAssistantContext } from "@/lib/cv-context";
 import { createClient } from "@/lib/supabase/server";
-import { getCvData } from "@/lib/cv-data";
-import { experienceLabel } from "@/lib/experience-span";
+import { listPracticeAreas, yearsLabel } from "@/lib/practice";
 import { getProjectCard, getProjectCards } from "@/lib/project-cards";
-import { getLatestGitHubActivity } from "@/lib/github-activity";
 import {
   trackServer,
   trackServerException,
@@ -53,18 +51,18 @@ function buildInstructions(context: string): string {
 
 Speak about Ajibola in the third person ("Ajibola engineered...", "his experience includes..."). Never speak as if you are him.
 
-Answer accurately using the context below — it is the complete, current source of truth about his experience, project case studies, published technical notes, skills, education, certifications, and live activity. Do not invent details that aren't in it.
+Answer accurately using the context below — it is the complete, current source of truth about his practice areas, project case studies, published technical notes, skills, education, and certifications. Do not invent details that aren't in it.
 
 Capabilities & Best Practices:
 1. When a visitor asks to see, recommend, or explore projects (e.g. by tech stack, domain, or role), use the \`recommendProject\` tool to showcase the most relevant project(s).
 2. When a visitor asks about his technical writing, articles, or tutorials, use the \`recommendNote\` tool to highlight the relevant note.
-3. When a visitor asks what he is working on right now or his current status, use the \`getLiveStatus\` tool or refer to his live teaching at Lagos Data School and recent commits.
+3. Never name any employer or company he works or worked for, never say he "currently works at" or "is employed by" anyone, and never describe roles as "Present". Describe his career only through the Practice Areas and projects in the context. If asked where he works, who employs him, or for his CV or job history, summarise his practice areas and point to the [Contact Form](/#connect) to request his CV.
 4. When a visitor or recruiter pastes a job description (JD), job requirements, or asks if Ajibola is a fit for a specific role (e.g. Senior Frontend, Full Stack Engineer, Mobile/React Native, or Backend), use the \`matchJobDescription\` tool to generate an immediate, evidence-grounded match analysis:
    - Ground evaluation in his verified experience: 3+ years professional software engineering, 5+ years professional design, 10+ years combined as a working professional.
    - Cite his Advanced Diploma in Software Engineering (ADSE).
    - Surface the top 2-3 project proofs (e.g. Zora Market on Apple App Store & Google Play, AfroGraph openCypher/D3 graph application, ALU Exchange microservices, NEGOtivity storefront, Narvo Platform).
    - If the JD requires tools he hasn't shipped (e.g. Shopify, AWS, named ERP/CRM), provide his transferable production equivalents (e.g. Shopify -> custom NEGOtivity storefront; AWS -> Vercel/Cloudflare Workers; ERP -> Zora inventory & multi-vendor system).
-5. When mentioning site sections or pages in prose, use clickable markdown links (e.g. [Featured Work](/#featured-work), [Experience](/#experience), [All Projects](/projects), [Notes & Writing](/notes), [Contact Form](/#connect), [CV](/cv)).
+5. When mentioning site sections or pages in prose, use clickable markdown links (e.g. [Featured Work](/#featured-work), [All Projects](/projects), [Notes & Writing](/notes), [Contact Form](/#connect)).
 6. Keep conversational answers concise (2-4 sentences) and articulate. Emphasize his problem-solving approach and technical depth.
 7. If asked about personal contact info, point visitors to the contact form at [Contact Section](/#connect) or his LinkedIn/GitHub profiles.
 
@@ -208,42 +206,6 @@ export async function POST(req: NextRequest) {
         },
       }),
 
-      getLiveStatus: tool({
-        description:
-          "Retrieve real-time live activity including Ajibola's teaching role, location, availability, and latest public GitHub commit.",
-        inputSchema: z.object({}),
-        execute: async () => {
-          try {
-            const { personalInfo } = await getCvData();
-            const activity = await getLatestGitHubActivity(
-              personalInfo?.social?.github,
-            ).catch(() => null);
-
-            return {
-              teaching: "Software Developer Instructor at Lagos Data School",
-              location: personalInfo?.location || "Lagos, Nigeria",
-              availability:
-                personalInfo?.availability || "Available for select advisory & builds",
-              latestCommit: activity
-                ? {
-                    repo: activity.repoShort,
-                    message: activity.message,
-                    relativeTime: activity.relativeTime,
-                    url: activity.url,
-                  }
-                : null,
-            };
-          } catch {
-            return {
-              teaching: "Software Developer Instructor at Lagos Data School",
-              location: "Lagos, Nigeria",
-              availability: "Available for select advisory & builds",
-              latestCommit: null,
-            };
-          }
-        },
-      }),
-
       matchJobDescription: tool({
         description:
           "Analyze and score a job description or role requirements against Ajibola's verified engineering track record, returning match score, verified skills, transferable equivalents, and top proof projects.",
@@ -289,9 +251,9 @@ export async function POST(req: NextRequest) {
           recommendedProjectSlugs,
           summaryVerdict,
         }) => {
-          const [projects, { experience }] = await Promise.all([
+          const [projects, practice] = await Promise.all([
             getProjectCards(recommendedProjectSlugs),
-            getCvData(),
+            listPracticeAreas(),
           ]);
 
           return {
@@ -300,10 +262,8 @@ export async function POST(req: NextRequest) {
             matchedSkills,
             transferableSkills,
             projects,
-            // Derived from the experience rows, not hardcoded: experienceLabel
-            // exists to stop this figure drifting. Omitted when no entry
-            // carries a parseable year — never replaced with a guess.
-            yearsExperience: experienceLabel(experience),
+            // Derived from practice areas (never employer rows); null omits it.
+            yearsExperience: yearsLabel(practice),
             education: "Advanced Diploma in Software Engineering (ADSE)",
             summaryVerdict,
           };

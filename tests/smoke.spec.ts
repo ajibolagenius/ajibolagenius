@@ -35,9 +35,9 @@ test.describe("Public Routes Smoke Tests", () => {
     await expect(main.locator("h1")).toContainText("Sandbox");
   });
 
-  test("cv printable page loads", async ({ page }) => {
+  test("cv redirects home", async ({ page }) => {
     await page.goto("/cv");
-    await expect(page.locator("#main-content")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test("licenses page loads", async ({ page }) => {
