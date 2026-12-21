@@ -27,8 +27,8 @@ create policy "anon select practice_areas"
 drop policy if exists "owner all practice_areas" on public.practice_areas;
 create policy "owner all practice_areas"
   on public.practice_areas for all
-  using (auth.jwt() ->> 'email' = 'ajiboladolapogenius@gmail.com')
-  with check (auth.jwt() ->> 'email' = 'ajiboladolapogenius@gmail.com');
+  using (auth.jwt() ->> 'email' = 'ajibolaakelebe@gmail.com')
+  with check (auth.jwt() ->> 'email' = 'ajibolaakelebe@gmail.com');
 
 -- Placeholder wording; edit in admin before cutover.
 insert into public.practice_areas (title, summary, start_year, end_year, tools, sort_order)
