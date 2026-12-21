@@ -136,11 +136,14 @@ export async function updateResourceRow(
   const supabase = await assertOwner();
   const values = await parseFieldsFromForm(supabase, config, formData);
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from(config.table)
     .update(values)
-    .eq(config.idColumn ?? "id", id);
+    .eq(config.idColumn ?? "id", id)
+    .select(config.idColumn ?? "id");
   if (error) return failed(friendly(error));
+  // RLS refusals and stale ids update zero rows without an error.
+  if (!data?.length) return failed("Nothing was saved: the row was not found or you lack permission. Sign in again and retry.");
 
   revalidateSite(resourceKey);
   return ok(`${singular(config.label)} saved`);
