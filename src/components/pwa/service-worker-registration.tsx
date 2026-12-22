@@ -75,8 +75,12 @@ export function ServiceWorkerRegistration() {
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
     window.addEventListener("appinstalled", onInstalled);
 
+    // First install: clients.claim() fires controllerchange with no prior
+    // controller. Reloading then aborts the visitor's first navigation; only
+    // reload when an existing worker was replaced (an accepted update).
+    const hadController = !!navigator.serviceWorker.controller;
     const onControllerChange = () => {
-      if (reloadingRef.current) return;
+      if (!hadController || reloadingRef.current) return;
       reloadingRef.current = true;
       window.location.reload();
     };
