@@ -122,8 +122,8 @@ export function CommandPalette() {
   const routeNavigate = useRouteTransition();
   const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
-    if (isOpen) quest("palette");
-  }, [isOpen]);
+    if (isOpen && !pathname?.startsWith("/admin")) quest("palette");
+  }, [isOpen, pathname]);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<PaletteData | null>(() => cachedData);

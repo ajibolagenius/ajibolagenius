@@ -13,8 +13,8 @@ export function inHolidaySeason(d = new Date()) {
 
 const KEY = "holiday-off";
 const EVT = "holiday:change";
-/** Used when storage is blocked, so the switch still works for this page load. */
-let memOff = false;
+/** Set only when a storage write fails, so the switch still works for this page load. */
+let memOff: boolean | null = null;
 /** Re-read on the switch, other tabs, tab resume and once a minute (the season can start or end while open). */
 const subscribe = (cb: () => void) => {
   const onVisible = () => document.visibilityState === "visible" && cb();
@@ -31,19 +31,20 @@ const subscribe = (cb: () => void) => {
 };
 const readOn = () => {
   if (!inHolidaySeason()) return false;
+  if (memOff !== null) return !memOff;
   try {
     return localStorage.getItem(KEY) !== "1";
   } catch {
-    return !memOff;
+    return true;
   }
 };
 function setHolidayOff(off: boolean) {
-  memOff = off;
   try {
     if (off) localStorage.setItem(KEY, "1");
     else localStorage.removeItem(KEY);
+    memOff = null;
   } catch {
-    // storage blocked: memOff carries the choice
+    memOff = off; // storage write failed: memory carries the choice
   }
   window.dispatchEvent(new Event(EVT));
 }

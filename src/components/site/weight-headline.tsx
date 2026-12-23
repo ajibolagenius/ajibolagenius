@@ -51,7 +51,7 @@ export function WeightHeadline({ text, className }: { text: string; className?: 
       {text.split(" ").map((word, w) => (
         <Fragment key={w}>
           {w > 0 && " "}
-          <span aria-hidden="true" className="inline-block whitespace-nowrap">
+          <span aria-hidden="true" className="inline-block">
             {[...word].map((ch, i) => (
               <span key={i} data-ch className="transition-[font-weight] duration-[var(--dur-2)]">
                 {ch}
