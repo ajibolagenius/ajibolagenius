@@ -31,7 +31,8 @@ export function SiteHeader() {
     ));
 
   return (
-    <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-6 sm:px-10">
+    <header className="sticky top-0 z-40 bg-bg">
+      <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-4 sm:px-10 sm:py-5">
       <Link href="/" className="holiday-hat font-semibold tracking-[-0.01em] text-ink">
         {SITE_NAME}
       </Link>
@@ -76,6 +77,7 @@ export function SiteHeader() {
           <UtilitiesRow onOpen={() => setOpen(false)} />
         </div>
       )}
+      </div>
     </header>
   );
 }

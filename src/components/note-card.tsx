@@ -6,6 +6,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { useRouteTransition } from "@/hooks/use-route-transition";
 import type { Note } from "@/types/note";
 import { track } from "@/lib/analytics";
+import { formatNoteDate } from "@/lib/note-date";
 
 export function NoteCard({
   note,
@@ -39,24 +40,27 @@ export function NoteCard({
         navigate(href);
       }}
       style={{ viewTransitionName: `note-${note.slug}` } as CSSProperties}
-      className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 border-b border-line py-5 sm:grid-cols-[110px_minmax(0,1fr)_auto]"
+      className="group flex flex-col gap-1.5 border-b border-line py-5 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-8"
     >
-      <span className="text-[14px] text-muted">{note.date}</span>
-      <span className="col-span-2 row-start-2 flex flex-col gap-1 sm:col-span-1 sm:row-start-auto">
-        <span className="text-[19px] font-semibold tracking-[-0.01em] transition-colors duration-[var(--dur-2)] group-hover:text-accent">
-          {note.title}
+      <span className="flex gap-1 text-[14px] text-muted sm:flex-col sm:gap-0.5">
+        {note.date && <time dateTime={note.date} className="whitespace-nowrap">{formatNoteDate(note.date)}</time>}
+        {note.read_time && <span className="whitespace-nowrap before:content-['·_'] sm:before:content-none">{note.read_time}</span>}
+      </span>
+      <span className="flex min-w-0 flex-col gap-1.5">
+        <span className="flex items-start justify-between gap-4">
+          <span className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-balance transition-colors duration-[var(--dur-2)] group-hover:text-accent sm:text-[19px]">
+            {note.title}
+          </span>
+          <ArrowUpRight
+            size={16}
+            aria-hidden="true"
+            className="mt-1 shrink-0 text-muted transition-transform duration-[var(--dur-1)] group-hover:translate-x-[var(--nudge)] group-hover:-translate-y-[var(--nudge)]"
+          />
         </span>
         {!compact && note.excerpt && (
-          <span className="line-clamp-2 text-[15px] text-muted">{note.excerpt}</span>
+          <span className="line-clamp-2 max-w-[72ch] text-[15px] leading-[1.5] text-muted">{note.excerpt}</span>
         )}
-      </span>
-      <span className="col-start-2 row-start-1 inline-flex items-start gap-1.5 text-[14px] text-muted sm:col-start-auto">
-        {[note.category, note.read_time].filter(Boolean).join(" · ")}
-        <ArrowUpRight
-          size={14}
-          aria-hidden="true"
-          className="mt-[3px] transition-transform duration-[var(--dur-1)] group-hover:translate-x-[var(--nudge)] group-hover:-translate-y-[var(--nudge)]"
-        />
+        {note.category && <span className="text-[13px] text-muted">{note.category}</span>}
       </span>
     </Link>
   );

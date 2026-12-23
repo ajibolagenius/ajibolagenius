@@ -10,7 +10,6 @@ export const QUESTS = {
   palette: "Found the command palette",
   toy: "Flicked the 404",
   message: "Sent a message",
-  snow: "Winter collector",
 } as const;
 
 export type QuestId = keyof typeof QUESTS;

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { quest } from "@/lib/play";
 
 /* ── Season and switch ──────────────────────────────────────────────────── */
 
@@ -66,8 +65,8 @@ export function HolidayToggle() {
 
 type Flake = { x: number; y: number; r: number; v: number; s: number; a: boolean };
 
-/** Runs a flake field on a canvas sized to its box. Returns the live flakes and a stop. */
-function runFlakes(cv: HTMLCanvasElement, n: number, opts: { color: string; big?: boolean; speed?: number }) {
+/** Runs a flake field on a canvas sized to its box. Returns a stop. */
+function runFlakes(cv: HTMLCanvasElement, n: number, opts: { color: string; speed?: number }) {
   const c = cv.getContext("2d")!;
   const dpr = devicePixelRatio || 1;
   let W = 0, H = 0, raf = 0;
@@ -81,7 +80,7 @@ function runFlakes(cv: HTMLCanvasElement, n: number, opts: { color: string; big?
   const make = (y?: number): Flake => ({
     x: Math.random() * W,
     y: y ?? -10,
-    r: (Math.random() * 2.5 + 1) * dpr * (opts.big ? 1.8 : 1),
+    r: (Math.random() * 2 + 1) * dpr,
     v: (Math.random() * 0.6 + 0.3) * dpr * (opts.speed ?? 1),
     s: Math.random() * 6,
     a: Math.random() < 0.12,
@@ -95,15 +94,13 @@ function runFlakes(cv: HTMLCanvasElement, n: number, opts: { color: string; big?
       if (f.y > H + 10) Object.assign(f, make());
       c.fillStyle = f.a ? ACCENT : opts.color;
       c.beginPath();
-      c.arc(f.x, f.y, f.a && opts.big ? f.r * 1.3 : f.r, 0, 7);
+      c.arc(f.x, f.y, f.r, 0, 7);
       c.fill();
     }
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
   return {
-    flakes,
-    respawn: (f: Flake) => Object.assign(f, make()),
     stop: () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -117,51 +114,14 @@ export function HolidaySnow() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-holiday", on);
-    if (!on || reduced() || !ref.current) return;
+    // Phones and touch screens get no falling snow: it costs battery and fights scrolling.
+    const still = reduced() || matchMedia("(max-width: 640px), (pointer: coarse)").matches;
+    if (!on || still || !ref.current) return;
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#A3A29B";
     return runFlakes(ref.current, 40, { color: ink, speed: 0.7 }).stop;
   }, [on]);
   if (!on) return null;
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 h-full w-full opacity-60" />;
-}
-
-/* ── Snow catch game ────────────────────────────────────────────────────── */
-
-const GOAL = 20;
-
-export function SnowGame() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const field = useRef<ReturnType<typeof runFlakes>>(null);
-  const [score, setScore] = useState(0);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    field.current = runFlakes(ref.current, 26, { color: "#F2F1EC", big: true, speed: reduced() ? 0.3 : 1.1 });
-    return field.current.stop;
-  }, []);
-
-  const hit = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const f = field.current;
-    if (!f || score >= GOAL) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const dpr = devicePixelRatio || 1;
-    const x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
-    const flake = f.flakes.find((k) => Math.hypot(k.x - x, k.y - y) < 28 * dpr);
-    if (!flake) return;
-    const next = Math.min(GOAL, score + (flake.a ? 3 : 1));
-    f.respawn(flake);
-    setScore(next);
-    if (next >= GOAL) quest("snow");
-  };
-
-  return (
-    <div className="relative h-[300px] overflow-hidden rounded-q border border-[#2A2A26] bg-[#0E0E0C]">
-      <canvas ref={ref} onPointerDown={hit} className="block h-full w-full cursor-crosshair touch-none" aria-label="Snowflake catching game" />
-      <p aria-live="polite" className="pointer-events-none absolute left-4 top-3 font-mono text-[14px] text-[#F2F1EC]">
-        {score >= GOAL ? "Cleared. Winter collector unlocked." : `${score} / ${GOAL}`}
-      </p>
-    </div>
-  );
 }
 
 /* ── Countdown and fireworks ────────────────────────────────────────────── */
@@ -240,30 +200,29 @@ function Fireworks({ year }: { year: number }) {
   const arrived = left === 0;
 
   return (
-    <div>
-      {!arrived && (
-        <div className="mb-4 flex flex-wrap gap-2.5" aria-label="Time until the new year">
-          {parts.map(([n, v]) => (
-            <div key={n} className="min-w-[76px] rounded-q border border-[#2A2A26] bg-[#0E0E0C] px-3.5 py-2.5 text-center">
-              <b className="block text-[32px] font-semibold leading-[1.1] tracking-[-0.04em] tabular-nums">{String(v).padStart(2, "0")}</b>
-              <small className="text-[13px] text-[#A3A29B]">{n}</small>
-            </div>
-          ))}
-        </div>
-      )}
-      <div
-        className="relative h-[240px] cursor-pointer overflow-hidden rounded-q border border-[#2A2A26] bg-[#0E0E0C]"
+    <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-2" aria-label={arrived ? `Happy ${year}` : "Time until the new year"}>
+        {(arrived ? [] : parts).map(([n, v]) => (
+          <div key={n} className="rounded-q border border-[#2A2A26] bg-[#0E0E0C] px-3 py-2 text-center sm:min-w-[72px]">
+            <b className="block text-[22px] font-semibold leading-tight tracking-[-0.03em] tabular-nums">{String(v).padStart(2, "0")}</b>
+            <small className="text-[12px] text-[#A3A29B]">{n}</small>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label="Launch a firework"
+        className="relative grid h-[136px] cursor-pointer place-items-center overflow-hidden rounded-q border border-[#2A2A26] bg-[#0E0E0C]"
         onPointerDown={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           burst.current((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
         }}
       >
-        <canvas ref={ref} aria-hidden="true" className="block h-full w-full" />
-        <p className="pointer-events-none absolute inset-0 grid place-items-center text-[clamp(56px,10vw,110px)] font-bold tracking-[-0.06em]">
+        <canvas ref={ref} aria-hidden="true" className="absolute inset-0 block h-full w-full" />
+        <span className="pointer-events-none relative text-[clamp(44px,7vw,72px)] font-bold tracking-[-0.06em]">
           {arrived ? year : year - 1}
-        </p>
-      </div>
-      <p className="mt-2 text-[13px] text-[#A3A29B]">Click to launch. At midnight your time, it goes off by itself.</p>
+        </span>
+      </button>
     </div>
   );
 }
@@ -280,47 +239,35 @@ export function HolidayBand({ gifts }: { gifts: Gift[] }) {
   const year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
 
   return (
-    <section aria-labelledby="holiday-h" className="mb-14 rounded-q bg-[#141414] px-5 py-10 text-[#F2F1EC] sm:px-10">
-      <h2 id="holiday-h" className="mb-2 text-[clamp(26px,3vw,36px)] font-semibold tracking-[-0.02em]">
-        Season&rsquo;s greetings
-      </h2>
-      <p className="mb-8 max-w-[60ch] text-[#A3A29B]">Catch the snow, count down to {year}, and unwrap the year.</p>
-      <div className="grid gap-8 [grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))]">
-        <div>
-          <p className="mb-3 text-[14px] text-[#A3A29B]">Catch {GOAL} flakes. Accent flakes count three.</p>
-          <SnowGame />
-        </div>
-        <Fireworks year={year} />
-      </div>
-      {gifts.length > 0 && (
-        <>
-          <h3 className="mb-3 mt-10 text-[19px] font-semibold">Unwrap {year - 1}</h3>
-          <ul className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))]">
-            {gifts.map((g) => {
-              const isOpen = open.includes(g.label);
-              return (
-                <li key={g.label}>
-                  {isOpen ? (
-                    <Link href={g.href} className="grid aspect-square place-items-center rounded-q border border-[#2A2A26] bg-[#1A1A17] p-3 text-center hover:border-[#A3A29B]">
-                      <span>
-                        <b className="block text-[32px] font-semibold tracking-[-0.03em]">{g.value}</b>
-                        <span className="text-[14px] text-[#A3A29B]">{g.label} →</span>
-                      </span>
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setOpen((o) => [...o, g.label])}
-                      aria-label={`Unwrap ${g.label}`}
-                      className="relative grid aspect-square w-full cursor-pointer place-items-center overflow-hidden rounded-q border border-[#2A2A26] bg-[#1A1A17] before:absolute before:inset-y-0 before:left-[calc(50%-5px)] before:w-2.5 before:bg-accent-fill after:absolute after:inset-x-0 after:top-[calc(50%-5px)] after:h-2.5 after:bg-accent-fill"
-                    />
-                  )}
-                </li>
-              );
-            })}
+    <section aria-labelledby="holiday-h" className="mb-14 grid gap-6 rounded-q bg-[#141414] p-5 text-[#F2F1EC] sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
+      <div>
+        <h2 id="holiday-h" className="text-[clamp(22px,2.6vw,30px)] font-semibold tracking-[-0.02em]">
+          Season&rsquo;s greetings
+        </h2>
+        <p className="mt-1 text-[15px] text-[#A3A29B]">Counting down to {year}. Tap the year to launch a firework.</p>
+        {gifts.length > 0 && (
+          <ul aria-label={`Unwrap ${year - 1}`} className="mt-5 grid grid-cols-3 gap-2">
+            {gifts.map((g) => (
+              <li key={g.label}>
+                {open.includes(g.label) ? (
+                  <Link href={g.href} className="flex h-16 flex-col justify-center rounded-q border border-[#2A2A26] bg-[#1A1A17] px-3 hover:border-[#A3A29B]">
+                    <b className="text-[20px] font-semibold leading-none tracking-[-0.03em]">{g.value}</b>
+                    <span className="mt-1 truncate text-[12px] text-[#A3A29B]">{g.label} →</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setOpen((o) => [...o, g.label])}
+                    aria-label={`Unwrap ${g.label}`}
+                    className="relative h-16 w-full cursor-pointer overflow-hidden rounded-q border border-[#2A2A26] bg-[#1A1A17] before:absolute before:inset-y-0 before:left-[calc(50%-3px)] before:w-1.5 before:bg-accent-fill after:absolute after:inset-x-0 after:top-[calc(50%-3px)] after:h-1.5 after:bg-accent-fill"
+                  />
+                )}
+              </li>
+            ))}
           </ul>
-        </>
-      )}
+        )}
+      </div>
+      <Fireworks year={year} />
     </section>
   );
 }
