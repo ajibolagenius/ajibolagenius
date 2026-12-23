@@ -23,7 +23,7 @@ export function ProjectNavigation({
   if (!prev && !next) return null;
 
   return (
-    <nav className="flex items-center justify-between gap-4 border-t border-ink/10 pt-8 mt-4 print:hidden">
+    <nav className="mt-4 grid grid-cols-2 gap-3 print:hidden">
       {prev ? (
         <Link
           href={`${prefix}/${prev.slug}`}
@@ -45,18 +45,18 @@ export function ProjectNavigation({
             });
             navigate(`${prefix}/${prev.slug}`);
           }}
-          className="group flex flex-col gap-1 text-left max-w-[45%] min-w-0"
+          className="group flex min-w-0 flex-col gap-1 rounded-q border border-line p-4 text-left transition-colors hover:border-muted"
         >
-          <span className="flex items-center gap-1 text-body-xs uppercase tracking-wider text-ink/40 transition-colors group-hover:text-accent">
-            <ArrowLeft size={12} className="transition-transform group-hover:-translate-x-0.5" />
+          <span className="flex items-center gap-1 text-[13px] text-muted">
+            <ArrowLeft size={12} className="transition-transform group-hover:-translate-x-[var(--nudge)]" />
             Previous
           </span>
-          <span className="text-body-s font-medium text-ink/80 transition-colors group-hover:text-ink truncate">
+          <span className="truncate text-[15px] font-medium transition-colors group-hover:text-accent">
             {prev.name}
           </span>
         </Link>
       ) : (
-        <div />
+        <span />
       )}
 
       {next ? (
@@ -80,18 +80,18 @@ export function ProjectNavigation({
             });
             navigate(`${prefix}/${next.slug}`);
           }}
-          className="group flex flex-col gap-1 text-right max-w-[45%] min-w-0"
+          className="group flex min-w-0 flex-col gap-1 rounded-q border border-line p-4 text-right transition-colors hover:border-muted"
         >
-          <span className="flex items-center justify-end gap-1 text-body-xs uppercase tracking-wider text-ink/40 transition-colors group-hover:text-accent">
+          <span className="flex items-center justify-end gap-1 text-[13px] text-muted">
             Next
-            <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight size={12} className="transition-transform group-hover:translate-x-[var(--nudge)]" />
           </span>
-          <span className="text-body-s font-medium text-ink/80 transition-colors group-hover:text-ink truncate">
+          <span className="truncate text-[15px] font-medium transition-colors group-hover:text-accent">
             {next.name}
           </span>
         </Link>
       ) : (
-        <div />
+        <span />
       )}
     </nav>
   );

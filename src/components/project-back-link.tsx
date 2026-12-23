@@ -38,7 +38,7 @@ export function ProjectBackLink({
         e.preventDefault();
         navigate(href);
       }}
-      className="group inline-flex w-fit items-center gap-2 text-body-s text-ink/60 transition-colors duration-[var(--dur-2)] hover:text-accent"
+      className="group inline-flex min-h-11 w-fit items-center gap-2 text-[15px] text-muted transition-colors duration-[var(--dur-2)] hover:text-ink"
     >
       <ArrowLeft
         weight="duotone"

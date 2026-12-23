@@ -103,61 +103,36 @@ export default async function NoteDetailPage({
         }}
       />
       <SiteHeader />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="page-enter flex-1 focus:outline-none"
-      >
-        <article className="mx-auto w-full min-w-0 max-w-3xl xl:max-w-4xl 2xl:max-w-5xl px-6 py-10">
-          <ProjectBackLink href="/notes" />
-
-          {/* Article Header */}
-          <header
-            style={{ viewTransitionName: `note-${note.slug}` }}
-            className="flex flex-col gap-4 border-b border-ink/10 pb-8 pt-4"
-          >
-            {/* Meta row */}
-            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-body-xs text-ink/60">
-              <div className="flex items-center gap-2">
-                {note.category && (
-                  <span className="rounded-sm bg-accent/10 px-2 py-0.5 font-medium text-accent">
-                    {note.category}
-                  </span>
-                )}
-                {note.date && <span>{note.date}</span>}
-              </div>
-              {note.read_time && <span>{note.read_time}</span>}
-            </div>
-
-            {/* Title */}
-            <h1 className="font-display text-h1 font-normal leading-tight text-ink sm:text-display">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] px-5 pb-20 focus:outline-none sm:px-10">
+        <article className="min-w-0">
+          <div className="mt-6">
+            <ProjectBackLink href="/notes" />
+          </div>
+          <header style={{ viewTransitionName: `note-${note.slug}` }} className="border-b border-line pb-8">
+            <h1 className="mt-6 max-w-[22ch] text-[clamp(32px,5vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em]">
               {note.title}
             </h1>
-
-            {/* Excerpt / Lead */}
             {note.excerpt && (
-              <p className="border-l-2 border-accent/40 pl-4 text-body-l text-ink/70 italic">
-                {note.excerpt}
-              </p>
+              <p className="mt-4 max-w-[60ch] text-[19px] leading-[1.5] text-muted">{note.excerpt}</p>
             )}
-
-            {/* Share and author info */}
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-4 pt-2">
-              <div className="flex items-center gap-2 text-body-xs text-ink/50">
-                <span>By {personalInfo?.name || "Ajibola Akelebe"}</span>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-[14px] text-muted">
+                {[personalInfo?.name || "Ajibola Akelebe", note.date, note.read_time, note.category]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
               <ShareButtons url={canonical} title={note.title} />
             </div>
           </header>
 
           {/* Optional cover hero image */}
           {coverImage && (
-            <div className="relative my-8 aspect-16/9 w-full overflow-hidden rounded-md border border-ink/10 bg-ink/5">
+            <div className="relative my-8 aspect-16/9 w-full overflow-hidden rounded-q border border-line bg-surface">
               <Image
                 src={coverImage}
                 alt=""
                 fill
-                sizes="(max-width: 768px) 100vw, 768px"
+                sizes="(max-width: 1200px) 100vw, 1200px"
                 className="object-cover"
                 priority
                 unoptimized={
@@ -169,21 +144,21 @@ export default async function NoteDetailPage({
           )}
 
           {/* Article Body */}
-          <section className="mt-8 w-full min-w-0 max-w-full break-words [overflow-wrap:anywhere]">
+          <section className="mt-10 w-full min-w-0 max-w-[72ch] break-words [overflow-wrap:anywhere]">
             <div
-              className="prose-editorial text-body-m leading-relaxed text-ink/85"
+              className="prose-editorial text-[17px] leading-relaxed text-ink"
               dangerouslySetInnerHTML={{ __html: formatNoteBody(note.body) }}
             />
           </section>
 
           {/* Tags */}
           {note.tags && note.tags.length > 0 && (
-            <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-6">
-              <span className="font-mono text-body-xs text-ink/50">Tags:</span>
+            <div className="mt-12 flex max-w-[72ch] flex-wrap items-center gap-2 border-t border-line pt-6">
+              <span className="text-[14px] text-muted">Tags</span>
               {note.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-sm border border-ink/10 bg-panel/40 px-2 py-0.5 font-mono text-body-xs text-ink/70"
+                  className="rounded-q border border-line px-2.5 py-1 text-[14px] text-muted"
                 >
                   #{tag}
                 </span>
@@ -192,7 +167,7 @@ export default async function NoteDetailPage({
           )}
 
           {/* Navigation to previous / next notes */}
-          <div className="mt-8">
+          <div className="mt-8 max-w-[72ch]">
             <ProjectNavigation
               prefix="/notes"
               prev={

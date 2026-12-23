@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   return (
     <header className="mx-auto flex w-full max-w-[1200px] items-center justify-between px-5 py-6 sm:px-10">
-      <Link href="/" className="font-semibold tracking-[-0.01em] text-ink">
+      <Link href="/" className="holiday-hat font-semibold tracking-[-0.01em] text-ink">
         {SITE_NAME}
       </Link>
       <nav aria-label="Primary" className="hidden gap-6 text-[15px] sm:flex">

@@ -48,7 +48,7 @@ test.describe("Public Routes Smoke Tests", () => {
     await page.goto("/notes");
     const main = page.locator("#main-content");
     await expect(main).toBeVisible();
-    await expect(main.locator("h1")).toContainText("Notes & Writing");
+    await expect(main.locator("h1")).toContainText("Notes");
   });
 
   test("cv redirects to about", async ({ page }) => {

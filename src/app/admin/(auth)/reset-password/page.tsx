@@ -48,8 +48,8 @@ export default function ResetPasswordPage() {
       className="relative mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6 focus:outline-none"
     >
       <div>
-        <h1 className="text-2xl font-semibold">Set your password</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Set your password</h1>
+        <p className="mt-1 text-[15px] text-muted">
           Choose a password to sign in to the admin console from now on.
         </p>
       </div>
@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
           placeholder="New password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-ink/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+          className="min-h-11 rounded-q border border-line bg-bg px-3 text-[16px] focus:border-muted"
         />
         <input
           type="password"
@@ -70,16 +70,16 @@ export default function ResetPasswordPage() {
           placeholder="Confirm password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          className="rounded-md border border-ink/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+          className="min-h-11 rounded-q border border-line bg-bg px-3 text-[16px] focus:border-muted"
         />
         <button
           type="submit"
           disabled={status === "saving"}
-          className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-cream disabled:opacity-50"
+          className="min-h-11 cursor-pointer rounded-q bg-ink px-4 text-[15px] font-medium text-bg disabled:opacity-50"
         >
           {status === "saving" ? "Saving..." : "Save password"}
         </button>
-        {message && <p className="text-sm text-red-600">{message}</p>}
+        {message && <p className="text-[15px] text-accent">{message}</p>}
       </form>
     </main>
   );

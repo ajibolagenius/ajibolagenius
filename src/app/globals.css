@@ -839,3 +839,17 @@ html[data-vt="project-route"] .page-enter {
     animation: none !important;
   }
 }
+
+/* Holiday mode: a small accent hat on the site name while <html data-holiday>. */
+.holiday-hat { position: relative; }
+[data-holiday] .holiday-hat::before {
+  content: "";
+  position: absolute;
+  left: -0.3em;
+  top: -0.45em;
+  width: 0.55em;
+  height: 0.5em;
+  background: var(--accent);
+  clip-path: polygon(0 100%, 100% 100%, 30% 0);
+  transform: rotate(-12deg);
+}

@@ -41,17 +41,17 @@ function grade(ratio: number | null) {
 }
 
 const PRESETS: { label: string; fg: string; bg: string }[] = [
-  { label: "Site", fg: "#1a0a06", bg: "#fbf5ef" },
-  { label: "Invert", fg: "#f5ede6", bg: "#17120f" },
-  { label: "Accent", fg: "#fbf5ef", bg: "#e64301" },
-  { label: "Muted", fg: "#6b5348", bg: "#fbf5ef" },
+  { label: "Site", fg: "#141414", bg: "#FAFAF7" },
+  { label: "Invert", fg: "#F2F1EC", bg: "#0E0E0C" },
+  { label: "Accent", fg: "#141414", bg: "#FF4A26" },
+  { label: "Muted", fg: "#5E5E58", bg: "#FAFAF7" },
 ];
 
 export function ColorLabExperiment() {
   const fgId = useId();
   const bgId = useId();
-  const [fg, setFg] = useState("#1a0a06");
-  const [bg, setBg] = useState("#fbf5ef");
+  const [fg, setFg] = useState("#141414");
+  const [bg, setBg] = useState("#FAFAF7");
 
   const ratio = contrastRatio(fg, bg);
   const result = grade(ratio);
@@ -68,7 +68,7 @@ export function ColorLabExperiment() {
   return (
     <div className="border border-ink/10">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 px-4 py-3">
-        <p className="font-mono text-body-xs uppercase tracking-wide text-ink/50">
+        <p className="text-[13px] text-muted">
           Contrast playground
         </p>
         <div className="flex flex-wrap gap-2">
@@ -97,20 +97,20 @@ export function ColorLabExperiment() {
         <p className="max-w-sm text-body-m opacity-80">
           Drag the swatches or type hex values. The ratio updates as you go.
         </p>
-        <p className="font-mono text-body-xs uppercase tracking-wide opacity-60">
+        <p className="text-[13px] opacity-70">
           {ratioLabel}:1 · {result.label}
         </p>
       </div>
 
       <div className="grid gap-4 border-t border-ink/10 p-4 sm:grid-cols-[1fr_1fr_auto]">
         <label className="flex flex-col gap-1.5 text-body-s" htmlFor={fgId}>
-          <span className="font-mono text-[11px] uppercase tracking-wide text-ink/50">
+          <span className="text-[13px] text-muted">
             Foreground
           </span>
           <div className="flex items-center gap-2">
             <input
               type="color"
-              value={hexToRgb(fg) ? fg : "#1a0a06"}
+              value={hexToRgb(fg) ? fg : "#141414"}
               onChange={(e) => setFg(e.target.value)}
               className="h-10 w-12 cursor-pointer border border-ink/15 bg-transparent p-1"
               aria-label="Foreground color picker"
@@ -127,13 +127,13 @@ export function ColorLabExperiment() {
         </label>
 
         <label className="flex flex-col gap-1.5 text-body-s" htmlFor={bgId}>
-          <span className="font-mono text-[11px] uppercase tracking-wide text-ink/50">
+          <span className="text-[13px] text-muted">
             Background
           </span>
           <div className="flex items-center gap-2">
             <input
               type="color"
-              value={hexToRgb(bg) ? bg : "#fbf5ef"}
+              value={hexToRgb(bg) ? bg : "#FAFAF7"}
               onChange={(e) => setBg(e.target.value)}
               className="h-10 w-12 cursor-pointer border border-ink/15 bg-transparent p-1"
               aria-label="Background color picker"
@@ -150,7 +150,7 @@ export function ColorLabExperiment() {
         </label>
 
         <div className="flex flex-col justify-end gap-1 sm:min-w-36">
-          <p className="font-mono text-[11px] uppercase tracking-wide text-ink/50">
+          <p className="text-[13px] text-muted">
             Result
           </p>
           <p className="text-h3 font-normal text-ink">
