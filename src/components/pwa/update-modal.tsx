@@ -1,7 +1,9 @@
 "use client";
 
-import { ArrowClockwise } from "@phosphor-icons/react/dist/ssr";
+import { useState } from "react";
+import { useLanguage } from "@/lib/i18n";
 
+/** A bottom toast, not a modal: an update is never urgent enough to block reading. */
 export function UpdateModal({
   onUpdate,
   updating,
@@ -9,40 +11,25 @@ export function UpdateModal({
   onUpdate: () => void;
   updating: boolean;
 }) {
+  const { t } = useLanguage();
+  const [later, setLater] = useState(false);
+  if (later) return null;
+
+  const btn =
+    "inline-flex min-h-9 cursor-pointer items-center rounded-q border px-3 text-[14px] font-medium disabled:opacity-60";
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="update-modal-title"
+      role="status"
+      className="fixed inset-x-4 bottom-4 z-[100] mx-auto flex max-w-md items-center gap-3 rounded-q bg-ink px-4 py-3 text-[15px] text-bg sm:inset-x-auto sm:right-4"
     >
-      <div className="w-full max-w-sm bg-cream p-6 shadow-lg">
-        <div className="flex flex-col gap-2">
-          <h2 id="update-modal-title" className="text-h3 font-normal text-ink">
-            A new version is available
-          </h2>
-          <p className="text-body-s text-ink/60">
-            This app has been updated with new changes. Refresh to update to
-            the latest version.
-          </p>
-        </div>
-
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onUpdate}
-            disabled={updating}
-            className="inline-flex items-center gap-2 bg-accent px-4 py-2 text-body-s font-medium text-cream transition-colors hover:bg-accent/90 disabled:opacity-60"
-          >
-            <ArrowClockwise
-              weight="bold"
-              size={16}
-              className={updating ? "animate-spin" : undefined}
-            />
-            {updating ? "Updating…" : "Update now"}
-          </button>
-        </div>
-      </div>
+      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-accent-fill" />
+      <span className="flex-1">{t.update.ready}</span>
+      <button type="button" onClick={() => setLater(true)} className={`${btn} border-bg/30`}>
+        {t.update.later}
+      </button>
+      <button type="button" onClick={onUpdate} disabled={updating} className={`${btn} border-bg bg-bg text-ink`}>
+        {updating ? t.update.reloading : t.update.reload}
+      </button>
     </div>
   );
 }

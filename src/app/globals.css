@@ -603,9 +603,10 @@ html[data-vt="project-route"] .page-enter {
 .prose-editorial h3,
 .prose-editorial h4 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--color-ink);
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   margin-bottom: 0.75rem;
   line-height: 1.3;
 }
@@ -838,4 +839,28 @@ html[data-vt="project-route"] .page-enter {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* Holiday mode: a small accent hat on the site name while <html data-holiday>. */
+.holiday-hat { position: relative; }
+[data-holiday] .holiday-hat::before {
+  content: "";
+  position: absolute;
+  left: -0.3em;
+  top: -0.45em;
+  width: 0.55em;
+  height: 0.5em;
+  background: var(--accent);
+  clip-path: polygon(0 100%, 100% 100%, 30% 0);
+  transform: rotate(-12deg);
+}
+
+html {
+  scroll-padding-top: 80px;
+}
+
+.prose-editorial hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
 }

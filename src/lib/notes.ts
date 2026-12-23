@@ -63,6 +63,8 @@ export const getNavigationNotes = cache(async (slug: string) => {
 export function formatNoteBody(html?: string | null): string {
   if (!html) return "";
   return html
+    // The page renders the title as its h1; a leading h1 in the body repeats it.
+    .replace(/^\s*<h1[^>]*>[\s\S]*?<\/h1>/i, "")
     .replace(/&nbsp;/g, " ")
     .replace(/<p>\s*<\/p>/g, "");
 }

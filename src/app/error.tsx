@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowClockwise, House, WarningCircle } from "@phosphor-icons/react";
 import { useLanguage } from "@/lib/i18n";
 
 export default function ErrorPage({
@@ -19,42 +18,35 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-cream px-6 py-24 text-center">
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-5">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-accent">
-          <WarningCircle size={32} weight="duotone" />
-        </span>
-
-        <h1 className="text-h2 font-normal">Something went wrong</h1>
-
-        <p className="text-body-m text-ink/60">
-          An unexpected error occurred while loading this page. You can try reloading or return to the homepage.
-        </p>
-
-        {error.digest && (
-          <p className="font-mono text-body-xs text-ink/40">
-            Error reference: {error.digest}
-          </p>
-        )}
-
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-2 bg-ink px-4 py-2.5 text-body-s font-medium text-cream transition-opacity hover:opacity-90 cursor-pointer"
-          >
-            <ArrowClockwise size={16} weight="bold" />
-            {t.actions.tryAgain}
-          </button>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 border border-ink/20 bg-panel px-4 py-2.5 text-body-s font-medium text-ink transition-colors hover:border-ink/40"
-          >
-            <House size={16} weight="duotone" />
-            {t.actions.returnHome}
-          </Link>
-        </div>
+    <main className="mx-auto flex min-h-screen w-full max-w-[640px] flex-col justify-center gap-5 px-5 py-24">
+      <p className="flex items-center gap-2.5 text-[14px] text-muted">
+        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent-fill" />
+        {t.errorPage.status}
+      </p>
+      <h1 className="text-[clamp(32px,5vw,48px)] font-semibold leading-[1.05] tracking-[-0.03em]">
+        {t.errorPage.title}
+      </h1>
+      <p className="max-w-[52ch] text-[17px] text-muted">
+        {t.errorPage.body}
+      </p>
+      {error.digest && (
+        <p className="font-mono text-[13px] text-muted">ref {error.digest}</p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={reset}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-q bg-ink px-5 text-[15px] font-medium text-bg"
+        >
+          {t.actions.tryAgain}
+        </button>
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-q border border-line bg-surface px-5 text-[15px] font-medium hover:border-muted"
+        >
+          {t.actions.returnHome}
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

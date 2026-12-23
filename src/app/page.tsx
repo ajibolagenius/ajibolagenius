@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getCvData } from "@/lib/cv-data";
-import { getFeaturedNotes } from "@/lib/notes";
+import { getFeaturedNotes, getNotes } from "@/lib/notes";
+import { listLabItems } from "@/lib/lab";
+import { HolidayBand } from "@/components/holiday";
 import { listWork } from "@/lib/work";
 import { listPracticeAreas } from "@/lib/practice";
 import { siteUrl } from "@/lib/site-url";
@@ -13,6 +15,7 @@ import { BentoGrid, splitBento } from "@/components/site/work-tile";
 import { WorkRows } from "@/components/site/work-row";
 import { PracticeRows } from "@/components/site/practice-rows";
 import { T } from "@/components/site/t";
+import { WeightHeadline } from "@/components/site/weight-headline";
 
 export const revalidate = 60;
 
@@ -76,12 +79,20 @@ const h2 = "mb-5 text-[clamp(22px,2.4vw,28px)] font-semibold leading-[1.15] trac
  * (only when published), contact strip. Nothing else.
  */
 export default async function HomePage() {
-  const [{ personalInfo: info }, work, practice, notes] = await Promise.all([
+  const [{ personalInfo: info }, work, practice, notes, allNotes, lab] = await Promise.all([
     getCvData(),
     listWork(),
     listPracticeAreas(),
     getFeaturedNotes(3),
+    getNotes(),
+    listLabItems(),
   ]);
+  // Holiday recap gifts: real counts only, each opening its index.
+  const gifts = [
+    { label: "Case studies", value: String(work.length), href: "/work" },
+    { label: "Notes", value: String(allNotes.length), href: "/notes" },
+    { label: "Lab", value: String(lab.length), href: "/lab" },
+  ].filter((g) => g.value !== "0");
   const { bento, rest } = splitBento(work);
 
   return (
@@ -101,11 +112,14 @@ export default async function HomePage() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] px-5 pb-20 focus:outline-none sm:px-10">
         <section className="pb-14 pt-10 sm:pb-20 sm:pt-16">
-          <h1 className="mb-6 max-w-[18ch] text-[clamp(40px,7vw,88px)] font-semibold leading-none tracking-[-0.03em] text-balance">
-            {info?.tagline || info?.name}
-          </h1>
+          <WeightHeadline
+            text={info?.tagline || info?.name || ""}
+            className="mb-6 max-w-[18ch] text-[clamp(40px,7vw,88px)] font-semibold leading-none tracking-[-0.03em] text-balance"
+          />
           <StatusLine status={info?.availability_status} />
         </section>
+
+        <HolidayBand gifts={gifts} />
 
         {bento.length > 0 && (
           <section aria-labelledby="work-h" className="pb-14">

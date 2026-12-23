@@ -91,8 +91,8 @@ export default function AdminLoginPage() {
       className="relative mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6 focus:outline-none"
     >
       <div>
-        <h1 className="text-2xl font-semibold">Admin sign in</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <h1 className="text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Admin sign in</h1>
+        <p className="mt-1 text-[15px] text-muted">
           Restricted access. Sign in with the owner email and password.
         </p>
       </div>
@@ -103,7 +103,7 @@ export default function AdminLoginPage() {
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-ink/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+          className="min-h-11 rounded-q border border-line bg-bg px-3 text-[16px] focus:border-muted"
         />
         <input
           type="password"
@@ -111,12 +111,12 @@ export default function AdminLoginPage() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-ink/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-accent"
+          className="min-h-11 rounded-q border border-line bg-bg px-3 text-[16px] focus:border-muted"
         />
         <button
           type="submit"
           disabled={status === "signing-in"}
-          className="rounded-md bg-ink px-3 py-2 text-sm font-medium text-cream disabled:opacity-50"
+          className="min-h-11 cursor-pointer rounded-q bg-ink px-4 text-[15px] font-medium text-bg disabled:opacity-50"
         >
           {status === "signing-in" ? "Signing in..." : "Sign in"}
         </button>
@@ -124,7 +124,7 @@ export default function AdminLoginPage() {
           type="button"
           onClick={handleForgotPassword}
           disabled={status === "sending-reset"}
-          className="text-sm text-ink/60 underline disabled:opacity-50"
+          className="text-[15px] text-muted underline disabled:opacity-50"
         >
           {status === "sending-reset"
             ? "Sending..."
@@ -132,7 +132,7 @@ export default function AdminLoginPage() {
         </button>
         {message && (
           <p
-            className={`text-sm ${status === "error" ? "text-red-600" : "text-ink/60"}`}
+            className={`text-[15px] ${status === "error" ? "text-accent" : "text-muted"}`}
           >
             {message}
           </p>

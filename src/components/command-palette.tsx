@@ -1,5 +1,6 @@
 "use client";
 
+import { quest } from "@/lib/play";
 import {
   useCallback,
   useEffect,
@@ -120,6 +121,9 @@ export function CommandPalette() {
   const pathname = usePathname();
   const routeNavigate = useRouteTransition();
   const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    if (isOpen && !pathname?.startsWith("/admin")) quest("palette");
+  }, [isOpen, pathname]);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<PaletteData | null>(() => cachedData);

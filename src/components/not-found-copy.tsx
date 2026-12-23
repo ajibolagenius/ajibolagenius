@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { House } from "@phosphor-icons/react/dist/ssr";
 import { useLanguage } from "@/lib/i18n";
 import { track } from "@/lib/analytics";
 
@@ -21,17 +20,19 @@ export function NotFoundCopy() {
 
   return (
     <>
-      <h1 className="text-h1 font-normal">{t.notFound.title}</h1>
-      <p className="max-w-sm text-body-m text-ink/60">
-        {t.notFound.description}
-      </p>
-      <Link
-        href="/"
-        className="mt-2 inline-flex items-center gap-2 bg-ink px-4 py-2.5 text-body-s font-medium text-cream"
-      >
-        <House weight="duotone" size={16} />
-        {t.actions.returnHome}
-      </Link>
+      <h1 className="text-[clamp(28px,4vw,40px)] font-semibold leading-[1.05] tracking-[-0.03em]">
+        {t.notFound.title}
+      </h1>
+      <p className="max-w-[52ch] text-[17px] text-muted">{t.notFound.description}</p>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-q bg-ink px-5 text-[15px] font-medium text-bg">
+          {t.actions.returnHome}
+        </Link>
+        <Link href="/work" className="inline-flex min-h-11 items-center rounded-q border border-line bg-surface px-5 text-[15px] font-medium hover:border-muted">
+          {t.notFound.seeWork}
+        </Link>
+      </div>
+      <p className="text-[13px] text-muted">{t.notFound.toyHint}</p>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { PaperPlaneRight, Spinner } from "@phosphor-icons/react/dist/ssr";
 import { submitContactMessage } from "@/app/actions";
+import { quest } from "@/lib/play";
 import { toast } from "@/lib/toast";
 import { sound } from "@/lib/sound";
 import { useLanguage } from "@/lib/i18n";
@@ -58,6 +59,7 @@ export function ContactForm({ defaultReason = "" }: { defaultReason?: string }) 
       description: t.contact.successDesc,
       silent: true,
     });
+    quest("message");
     formRef.current?.reset();
   };
 

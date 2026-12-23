@@ -68,7 +68,7 @@ export function ShareButtons({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-body-xs uppercase tracking-wide text-ink/60">
+      <span className="mr-1 text-[14px] text-muted">
         {t.share.share}
       </span>
       {links.map(({ label, channel, href, icon: Icon }) => (
@@ -81,21 +81,21 @@ export function ShareButtons({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-ink/20 text-ink/70 transition-colors hover:border-ink hover:text-ink"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-q border border-line text-muted transition-colors hover:border-muted hover:text-ink"
         >
-          <Icon weight="duotone" size={16} />
+          <Icon size={18} />
         </a>
       ))}
       <button
         type="button"
         onClick={handleCopy}
         aria-label={t.share.copyLink}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-ink/20 text-ink/70 transition-colors hover:border-ink hover:text-ink"
+        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-q border border-line text-muted transition-colors hover:border-muted hover:text-ink"
       >
         {copied ? (
-          <Check weight="duotone" size={16} />
+          <Check size={18} />
         ) : (
-          <LinkSimple weight="duotone" size={16} />
+          <LinkSimple size={18} />
         )}
       </button>
     </div>

@@ -44,10 +44,10 @@ export function NotesList({ initialNotes }: { initialNotes: Note[] }) {
           <button
             type="button"
             onClick={() => setSelectedCategory("all")}
-            className={`rounded-sm px-2.5 py-1 font-mono text-body-xs transition-colors ${
+            className={`inline-flex min-h-9 cursor-pointer items-center rounded-q border px-3 text-[14px] transition-colors ${
               selectedCategory === "all"
-                ? "bg-accent text-cream font-medium"
-                : "border border-ink/10 text-ink/60 hover:border-ink/30 hover:text-ink"
+                ? "border-ink bg-ink text-bg"
+                : "border-line text-muted hover:border-muted hover:text-ink"
             }`}
           >
             All ({initialNotes.length})
@@ -63,10 +63,10 @@ export function NotesList({ initialNotes }: { initialNotes: Note[] }) {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`rounded-sm px-2.5 py-1 font-mono text-body-xs transition-colors ${
+                className={`inline-flex min-h-9 cursor-pointer items-center rounded-q border px-3 text-[14px] transition-colors ${
                   isSelected
-                    ? "bg-accent text-cream font-medium"
-                    : "border border-ink/10 text-ink/60 hover:border-ink/30 hover:text-ink"
+                    ? "border-ink bg-ink text-bg"
+                    : "border-line text-muted hover:border-muted hover:text-ink"
                 }`}
               >
                 {cat} ({count})
@@ -79,20 +79,22 @@ export function NotesList({ initialNotes }: { initialNotes: Note[] }) {
         <div className="relative w-full sm:w-64">
           <MagnifyingGlass
             size={15}
-            className="absolute top-1/2 left-3 -translate-y-1/2 text-ink/40"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted"
           />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search notes & tags…"
-            className="w-full rounded-sm border border-ink/15 bg-panel/40 py-1.5 pr-8 pl-9 font-mono text-body-xs outline-none transition-colors focus:border-accent"
+            placeholder="Search notes and tags"
+            aria-label="Search notes"
+            className="min-h-11 w-full rounded-q border border-line bg-bg pr-10 pl-9 text-[16px] transition-colors focus:border-muted"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/40 hover:text-ink"
+              aria-label="Clear search"
+              className="absolute top-1/2 right-1 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center text-muted hover:text-ink"
             >
               <X size={13} />
             </button>
@@ -102,16 +104,16 @@ export function NotesList({ initialNotes }: { initialNotes: Note[] }) {
 
       {/* Results grid */}
       {filteredNotes.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="border-t border-line">
           {filteredNotes.map((note) => (
             <NoteCard key={note.id} note={note} />
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-ink/15 py-16 text-center">
-          <p className="text-body-m font-medium text-ink">No notes found</p>
-          <p className="mt-1 text-body-s text-ink/50">
-            Try adjusting your search query or category filter.
+        <div className="flex flex-col items-start border-t border-line py-12">
+          <p className="text-[19px] font-semibold">No notes match.</p>
+          <p className="mt-1 text-[15px] text-muted">
+            Try another word or category.
           </p>
           <button
             type="button"
@@ -119,7 +121,7 @@ export function NotesList({ initialNotes }: { initialNotes: Note[] }) {
               setSelectedCategory("all");
               setQuery("");
             }}
-            className="mt-4 border border-ink/20 px-3 py-1.5 font-mono text-body-xs text-ink/70 transition-colors hover:border-ink hover:text-ink"
+            className="mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-q border border-line bg-surface px-4 text-[15px] hover:border-muted"
           >
             Reset filters
           </button>

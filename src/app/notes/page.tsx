@@ -37,19 +37,10 @@ export default async function NotesPage() {
   return (
     <>
       <SiteHeader />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="page-enter flex-1 focus:outline-none"
-      >
-        <div className="mx-auto w-full min-w-0 max-w-5xl px-6 py-10">
-          <header className="mb-8">
-            <h1 className="text-h1 font-normal">Notes & Writing</h1>
-            <p className="mt-2 text-body-m text-ink/60">{description}</p>
-          </header>
-
-          <NotesList initialNotes={notes} />
-        </div>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1200px] px-5 pb-20 focus:outline-none sm:px-10">
+        <h1 className="mb-4 mt-10 text-[clamp(32px,5vw,56px)] font-semibold leading-[1.05] tracking-[-0.03em]">Notes</h1>
+        <p className="mb-10 max-w-[60ch] text-[19px] leading-[1.5] text-muted">{description}</p>
+        <NotesList initialNotes={notes} />
       </main>
       <SiteFooter />
     </>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
 import { UtilitiesRow } from "./utilities-row";
+import { HolidayToggle } from "@/components/holiday";
 
 export function SiteFooter() {
   return (
@@ -11,6 +12,7 @@ export function SiteFooter() {
           © {new Date().getFullYear()} {SITE_NAME}
         </span>
         <span className="flex gap-5">
+          <HolidayToggle />
           <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           <Link href="/licenses" className="hover:text-ink">Licenses</Link>
         </span>

@@ -6,6 +6,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { useRouteTransition } from "@/hooks/use-route-transition";
 import type { Note } from "@/types/note";
 import { track } from "@/lib/analytics";
+import { formatNoteDate } from "@/lib/note-date";
 
 export function NoteCard({
   note,
@@ -39,56 +40,28 @@ export function NoteCard({
         navigate(href);
       }}
       style={{ viewTransitionName: `note-${note.slug}` } as CSSProperties}
-      className="group relative flex flex-col justify-between border border-ink/10 bg-panel/30 p-5 transition-[border-color,background-color] duration-[var(--dur-2)] hover:border-ink/30 hover:bg-panel/60 sm:p-6"
+      className="group flex flex-col gap-1.5 border-b border-line py-5 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-8"
     >
-      <div className="flex flex-col gap-3">
-        {/* Meta row: Category + Date + Read Time */}
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-body-xs text-ink/50">
-          <div className="flex items-center gap-2">
-            {note.category && (
-              <span className="rounded-sm bg-accent/10 px-1.5 py-0.5 font-medium text-accent">
-                {note.category}
-              </span>
-            )}
-            {note.date && <span>{note.date}</span>}
-          </div>
-          {note.read_time && <span>{note.read_time}</span>}
-        </div>
-
-        {/* Title */}
-        <h3 className="font-display text-body-l font-normal text-ink transition-colors duration-[var(--dur-2)] group-hover:text-accent sm:text-h3">
-          {note.title}
-        </h3>
-
-        {/* Excerpt */}
-        {!compact && note.excerpt && (
-          <p className="line-clamp-3 text-body-s text-ink/70">
-            {note.excerpt}
-          </p>
-        )}
-      </div>
-
-      {/* Footer row: Tags + Arrow indicator */}
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-ink/5 pt-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {note.tags?.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="font-mono text-[10px] text-ink/40"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
-
-        <span className="inline-flex items-center gap-1 text-body-xs font-medium text-ink/60 transition-colors group-hover:text-accent">
-          Read
+      <span className="flex gap-1 text-[14px] text-muted sm:flex-col sm:gap-0.5">
+        {note.date && <time dateTime={note.date} className="whitespace-nowrap">{formatNoteDate(note.date)}</time>}
+        {note.read_time && <span className="whitespace-nowrap before:content-['·_'] sm:before:content-none">{note.read_time}</span>}
+      </span>
+      <span className="flex min-w-0 flex-col gap-1.5">
+        <span className="flex items-start justify-between gap-4">
+          <span className="text-[18px] font-semibold leading-[1.3] tracking-[-0.01em] text-balance transition-colors duration-[var(--dur-2)] group-hover:text-accent sm:text-[19px]">
+            {note.title}
+          </span>
           <ArrowUpRight
-            size={13}
-            className="transition-transform duration-[var(--dur-1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            size={16}
+            aria-hidden="true"
+            className="mt-1 shrink-0 text-muted transition-transform duration-[var(--dur-1)] group-hover:translate-x-[var(--nudge)] group-hover:-translate-y-[var(--nudge)]"
           />
         </span>
-      </div>
+        {!compact && note.excerpt && (
+          <span className="line-clamp-2 max-w-[72ch] text-[15px] leading-[1.5] text-muted">{note.excerpt}</span>
+        )}
+        {note.category && <span className="text-[13px] text-muted">{note.category}</span>}
+      </span>
     </Link>
   );
 }

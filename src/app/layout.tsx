@@ -7,6 +7,8 @@ import { Toaster } from "@/components/toast/toaster";
 import { FlashToaster } from "@/components/toast/flash-toaster";
 import { AiAssistant } from "@/components/ai-assistant";
 import { CommandPalette } from "@/components/command-palette";
+import { PlayLayer } from "@/components/play-layer";
+import { HolidaySnow } from "@/components/holiday";
 import { AnalyticsListeners } from "@/components/analytics-listeners";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -98,6 +100,8 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <AiAssistant />
         <CommandPalette />
+        <PlayLayer />
+        <HolidaySnow />
         <AnalyticsListeners />
         <Analytics />
         <SpeedInsights />
