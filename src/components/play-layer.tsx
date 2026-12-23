@@ -18,7 +18,11 @@ export function PlayLayer() {
     const sync = () => setDone(questsDone().length);
     sync();
     window.addEventListener(PLAY_EVENT, sync);
-    return () => window.removeEventListener(PLAY_EVENT, sync);
+    window.addEventListener("storage", sync); // quests finished in another tab
+    return () => {
+      window.removeEventListener(PLAY_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useEffect(() => {

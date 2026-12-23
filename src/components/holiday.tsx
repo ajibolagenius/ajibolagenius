@@ -13,12 +13,20 @@ export function inHolidaySeason(d = new Date()) {
 
 const KEY = "holiday-off";
 const EVT = "holiday:change";
+/** Used when storage is blocked, so the switch still works for this page load. */
+let memOff = false;
+/** Re-read on the switch, other tabs, tab resume and once a minute (the season can start or end while open). */
 const subscribe = (cb: () => void) => {
+  const onVisible = () => document.visibilityState === "visible" && cb();
+  const timer = setInterval(cb, 60_000);
   window.addEventListener(EVT, cb);
   window.addEventListener("storage", cb);
+  document.addEventListener("visibilitychange", onVisible);
   return () => {
+    clearInterval(timer);
     window.removeEventListener(EVT, cb);
     window.removeEventListener("storage", cb);
+    document.removeEventListener("visibilitychange", onVisible);
   };
 };
 const readOn = () => {
@@ -26,9 +34,19 @@ const readOn = () => {
   try {
     return localStorage.getItem(KEY) !== "1";
   } catch {
-    return true;
+    return !memOff;
   }
 };
+function setHolidayOff(off: boolean) {
+  memOff = off;
+  try {
+    if (off) localStorage.setItem(KEY, "1");
+    else localStorage.removeItem(KEY);
+  } catch {
+    // storage blocked: memOff carries the choice
+  }
+  window.dispatchEvent(new Event(EVT));
+}
 
 /** True in season unless the visitor switched it off. False on the server. */
 export function useHoliday() {
@@ -47,13 +65,7 @@ export function HolidayToggle() {
     <button
       type="button"
       aria-pressed={on}
-      onClick={() => {
-        try {
-          if (on) localStorage.setItem(KEY, "1");
-          else localStorage.removeItem(KEY);
-        } catch {}
-        window.dispatchEvent(new Event(EVT));
-      }}
+      onClick={() => setHolidayOff(on)}
       className="cursor-pointer hover:text-ink"
     >
       {on ? "Holiday mode: on" : "Holiday mode: off"}
@@ -114,11 +126,27 @@ export function HolidaySnow() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-holiday", on);
-    // Phones and touch screens get no falling snow: it costs battery and fights scrolling.
-    const still = reduced() || matchMedia("(max-width: 640px), (pointer: coarse)").matches;
-    if (!on || still || !ref.current) return;
-    const ink = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#A3A29B";
-    return runFlakes(ref.current, 40, { color: ink, speed: 0.7 }).stop;
+    if (!on) return;
+    // Phones, touch screens and reduced motion get no falling snow: it costs battery and fights scrolling.
+    const queries = [matchMedia("(prefers-reduced-motion: reduce)"), matchMedia("(max-width: 640px), (pointer: coarse)")];
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      stop?.();
+      stop = undefined;
+      const cv = ref.current;
+      if (!cv || queries.some((q) => q.matches)) {
+        cv?.getContext("2d")?.clearRect(0, 0, cv.width, cv.height);
+        return;
+      }
+      const ink = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#A3A29B";
+      stop = runFlakes(cv, 40, { color: ink, speed: 0.7 }).stop;
+    };
+    sync();
+    queries.forEach((q) => q.addEventListener("change", sync));
+    return () => {
+      queries.forEach((q) => q.removeEventListener("change", sync));
+      stop?.();
+    };
   }, [on]);
   if (!on) return null;
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 h-full w-full opacity-60" />;
@@ -213,7 +241,9 @@ function Fireworks({ year }: { year: number }) {
         type="button"
         aria-label="Launch a firework"
         className="relative grid h-[136px] cursor-pointer place-items-center overflow-hidden rounded-q border border-[#2A2A26] bg-[#0E0E0C]"
-        onPointerDown={(e) => {
+        onClick={(e) => {
+          // detail is 0 for keyboard activation: launch from the middle-top instead of the pointer.
+          if (e.detail === 0) return burst.current(0.5, 0.35);
           const r = e.currentTarget.getBoundingClientRect();
           burst.current((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
         }}

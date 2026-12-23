@@ -7,13 +7,22 @@ import { track } from "@/lib/analytics";
 
 /** An https href leaves the site; anything else is a route inside it. */
 const isExternal = (href: string) => /^https?:\/\//.test(href);
+/** Host of an absolute href, or null if it doesn't parse (so one bad row can't break the list). */
+const hostOf = (href: string) => {
+  try {
+    return new URL(href).host;
+  } catch {
+    return null;
+  }
+};
 
 const KINDS = ["all", "tool", "toy", "experiment"] as const;
 
 export function LabIndex({ items }: { items: LabItem[] }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]>("all");
   const present = KINDS.filter((k) => k === "all" || items.some((i) => i.kind === k));
-  const shown = items.filter((i) => kind === "all" || i.kind === kind);
+  // Drop rows whose absolute href doesn't parse instead of letting one throw during render.
+  const shown = items.filter((i) => (kind === "all" || i.kind === kind) && (!isExternal(i.href) || hostOf(i.href)));
 
   if (!items.length) return <p className="text-muted">New things are on the way.</p>;
 
@@ -46,7 +55,7 @@ export function LabIndex({ items }: { items: LabItem[] }) {
                   {i.kind}
                   {i.status === "beta" && " · beta"}
                 </span>
-                <span>{ext ? `${new URL(i.href).host} ↗` : "Opens here"}</span>
+                <span>{ext ? `${hostOf(i.href)} ↗` : "Opens here"}</span>
               </span>
               <span className="text-[19px] font-semibold tracking-[-0.01em] group-hover:text-accent">
                 {i.title}{" "}

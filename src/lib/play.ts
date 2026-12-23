@@ -13,27 +13,33 @@ export const QUESTS = {
 } as const;
 
 export type QuestId = keyof typeof QUESTS;
-const KEY = "play-quests";
+const IDS = Object.keys(QUESTS) as QuestId[];
+/** One key per quest, so two tabs finishing different quests can't overwrite each other. */
+const key = (id: QuestId) => `play-quest:${id}`;
 export const PLAY_EVENT = "play:progress";
 
+/** Completions this session, kept even when storage is blocked. */
+const session = new Set<QuestId>();
+
 export function questsDone(): QuestId[] {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]");
-  } catch {
-    return [];
-  }
+  return IDS.filter((id) => {
+    if (session.has(id)) return true;
+    try {
+      return localStorage.getItem(key(id)) === "1";
+    } catch {
+      return false;
+    }
+  });
 }
 
 export function quest(id: QuestId) {
-  const done = questsDone();
-  if (done.includes(id)) return;
-  done.push(id);
+  if (questsDone().includes(id)) return;
+  session.add(id);
   try {
-    localStorage.setItem(KEY, JSON.stringify(done));
+    localStorage.setItem(key(id), "1");
   } catch {
-    // storage blocked: the toast still shows, progress just won't persist
+    // storage blocked: `session` keeps the completion for this page load
   }
-  const total = Object.keys(QUESTS).length;
-  toast.info(QUESTS[id], { description: `Quest ${done.length} of ${total}` });
+  toast.info(QUESTS[id], { description: `Quest ${questsDone().length} of ${IDS.length}` });
   window.dispatchEvent(new Event(PLAY_EVENT));
 }

@@ -29,9 +29,10 @@ export function NotFoundCopy() {
           {t.actions.returnHome}
         </Link>
         <Link href="/work" className="inline-flex min-h-11 items-center rounded-q border border-line bg-surface px-5 text-[15px] font-medium hover:border-muted">
-          See work
+          {t.notFound.seeWork}
         </Link>
       </div>
+      <p className="text-[13px] text-muted">{t.notFound.toyHint}</p>
     </>
   );
 }

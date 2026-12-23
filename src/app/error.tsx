@@ -21,13 +21,13 @@ export default function ErrorPage({
     <main className="mx-auto flex min-h-screen w-full max-w-[640px] flex-col justify-center gap-5 px-5 py-24">
       <p className="flex items-center gap-2.5 text-[14px] text-muted">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent-fill" />
-        Something went wrong
+        {t.errorPage.status}
       </p>
       <h1 className="text-[clamp(32px,5vw,48px)] font-semibold leading-[1.05] tracking-[-0.03em]">
-        This page didn&rsquo;t load.
+        {t.errorPage.title}
       </h1>
       <p className="max-w-[52ch] text-[17px] text-muted">
-        Reload to try again. If it keeps happening, the reference below helps me find it.
+        {t.errorPage.body}
       </p>
       {error.digest && (
         <p className="font-mono text-[13px] text-muted">ref {error.digest}</p>

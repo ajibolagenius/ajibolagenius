@@ -121,7 +121,7 @@ kbd{font:12px "Geist Mono",monospace;border:1px solid var(--line);border-bottom-
 .cd small{font-size:12px;color:#A3A29B}
 .fw{position:relative;height:260px;border-radius:var(--r);border:1px solid #2A2A26;background:#0E0E0C;overflow:hidden;cursor:pointer}
 .fw canvas{width:100%;height:100%;display:block}
-.yr{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(56px,10vw,110px);font-weight:700;letter-spacing:-.06em;pointer-events:none}
+.yr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(56px,10vw,110px);font-weight:700;letter-spacing:-.06em;pointer-events:none}
 .yr .roll{display:inline-block;height:1em;overflow:hidden;vertical-align:top;line-height:1}
 .yr .roll span{display:block;transition:transform 1.1s var(--e)}
 .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
@@ -186,11 +186,11 @@ footer{padding:40px 0 80px;color:var(--muted);font-size:14px}
   <p class="lede">The 404 still uses the rust-coloured doodle, and both error pages hard-code the old cream and rust. In the new 404 the zero is a toy: drag it or flick it. The other pages stay quiet, because something has broken for the visitor.</p>
   <div class="grid">
     <div class="card"><div class="tag"><span>not-found.tsx · illustration-404.svg</span><span class="was">Replaces doodle</span></div>
-      <div class="f04" id="f04"><span>4</span><span class="o" id="zero">0</span><span>4</span></div>
+      <div class="f04" id="f04"><span>4</span><span class="o" id="zero" role="button" tabindex="0" aria-label="Flick the 0">0</span><span>4</span></div>
       <h3 style="margin-top:12px">This page moved or never existed.</h3>
       <p class="small">Try the work index, or press <kbd>⌘</kbd> <kbd>K</kbd> to search.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn p" href="#top">Go home</a><a class="btn" href="#notes">See work</a></div>
-      <p class="hint" style="margin:12px 0 0">Drag the 0 and let go. It springs back.</p>
+      <p class="hint" style="margin:12px 0 0">Drag the 0 and let go, or focus it and press Enter. It springs back.</p>
     </div>
     <div class="card"><div class="tag"><span>error.tsx · global-error.tsx</span><span class="was">Was #fdfbf7 / #e64301</span></div>
       <div class="status" style="margin-bottom:12px"><span class="dot"></span>Something went wrong</div>
@@ -204,7 +204,7 @@ footer{padding:40px 0 80px;color:var(--muted);font-size:14px}
       <p class="small" style="margin-top:0">The modal becomes a bottom toast. An update is not urgent, so it should not block the page.</p>
       <div class="toast"><span class="dot"></span><span style="flex:1">A new version is ready.</span><button class="btn">Later</button><button class="btn" style="background:var(--bg);color:var(--ink)">Reload</button></div>
       <p class="small" style="margin:20px 0 8px">Skip link, on first Tab:</p>
-      <a class="btn p" href="#main" style="min-height:36px">Skip to content</a>
+      <a class="btn p" href="#top" style="min-height:36px">Skip to content</a>
     </div>
   </div>
 </div></section>
@@ -259,6 +259,7 @@ footer{padding:40px 0 80px;color:var(--muted);font-size:14px}
   </div>
   <div class="stage" id="stage"></div>
   <p class="small" id="fxNote"></p>
+  <p id="wRow" style="display:none;gap:10px;align-items:center;margin:0 0 8px"><label for="wSlide" style="margin:0">Weight, for keyboard</label><input id="wSlide" type="range" min="300" max="800" step="10" value="300" style="max-width:240px;min-height:44px"></p>
   <div class="card" style="margin-top:28px">
     <div class="tag"><span>5. Scroll-scrubbed statement (About or the home intro)</span><span>Scroll this box</span></div>
     <div style="height:260px;overflow-y:auto" id="scrubBox"><div style="height:60px"></div><p class="scrub" id="scrub"></p><div style="height:220px"></div></div>
@@ -287,12 +288,12 @@ footer{padding:40px 0 80px;color:var(--muted);font-size:14px}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px"><button class="btn a" id="xmasToggle" aria-pressed="false">Turn on site-wide snow and hat</button><span class="small" style="align-self:center">The logo gets a small accent hat. Snow settles on the header.</span></div>
   <div class="grid">
     <div><div class="tag" style="color:#A3A29B"><span>Mini game · Catch 20 flakes</span><span>Tap or click flakes</span></div>
-      <div class="snowgame" id="game"><canvas></canvas><div class="score" id="score">0 / 20</div></div>
+      <div class="snowgame" id="game" role="button" tabindex="0" aria-label="Snow game: press Enter to catch a flake"><canvas></canvas><div class="score" id="score" aria-live="polite">0 / 20</div></div>
       <p class="small">Accent flakes count three. The game is in the footer and on the 404 page in December. Clearing it unlocks the "Winter collector" achievement.</p>
     </div>
     <div><div class="tag" style="color:#A3A29B"><span>New Year countdown · Click to launch</span><span id="tz"></span></div>
       <div class="cd" id="cd"></div>
-      <div class="fw" id="fw"><canvas></canvas><div class="yr"><span>202</span><span class="roll"><span id="roll">6<br>7</span></span></div></div>
+      <div class="fw" id="fw" role="button" tabindex="0" aria-label="Launch a firework"><canvas></canvas><div class="yr"><span>202</span><span class="roll"><span id="roll">6<br>7</span></span></div></div>
       <p class="small">At midnight in the visitor's time zone the 6 rolls to 7 and fireworks start by themselves.</p>
     </div>
   </div>
@@ -335,6 +336,7 @@ $('#iconRow').innerHTML=[[96,22],[64,15],[40,10],[24,6],[16,4]].map(([s,r])=>`<d
 {const z=$('#zero');let sx,sy,dx=0,dy=0,drag=false,last=[0,0];
 z.addEventListener('pointerdown',e=>{drag=true;z.setPointerCapture(e.pointerId);sx=e.clientX-dx;sy=e.clientY-dy;z.style.cursor='grabbing'});
 z.addEventListener('pointermove',e=>{if(!drag)return;const nx=e.clientX-sx,ny=e.clientY-sy;last=[nx-dx,ny-dy];dx=nx;dy=ny;z.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-5,Math.min(5,last[0]))}deg)`});
+z.addEventListener('keydown',e=>{if(e.key!='Enter'&&e.key!=' ')return;e.preventDefault();last=[6,-8];z.dispatchEvent(new PointerEvent('pointerup'))});
 z.addEventListener('pointerup',()=>{drag=false;z.style.cursor='';const from=z.style.transform;z.animate([{transform:from},{transform:`translate(${dx+last[0]*6}px,${dy+last[1]*6}px)`,offset:.25},{transform:'none'}],{duration:RM?1:900,easing:E});z.style.transform='';dx=dy=0;quest('toy')});}
 
 /* notes */
@@ -353,7 +355,7 @@ const kinds=['all','tool','toy','experiment'];let k='all';
 const abs=h=>/^https?:\/\//.test(h);
 const draw=()=>{$('#labF').innerHTML=kinds.map(x=>`<button class="btn" data-k="${x}" aria-pressed="${x==k}">${x[0].toUpperCase()+x.slice(1)}${x=='all'?'':'s'}</button>`).join('');
 $('#labGrid').innerHTML=L.filter(i=>k=='all'||i[3]==k).map(([t,d,h,kd,st])=>`<a class="card lab" href="${h}" data-h="${h}"${abs(h)?' target="_blank" rel="noopener"':''}><div class="cv">${t.split(' ').map(w=>w[0]).join('')}</div><div class="meta"><span>${kd}${st=='beta'?' · beta':''}</span><span>${abs(h)?new URL(h).host+' ↗':'Opens in site'}</span></div><h3>${t} <span class="arr">${abs(h)?'↗':'→'}</span></h3><p class="small" style="margin:0">${d}</p></a>`).join('')};
-draw();$('#labF').onclick=e=>{const b=e.target.closest('[data-k]');if(b){k=b.dataset.k;draw()}};
+draw();$('#labF').onclick=e=>{const b=e.target.closest('[data-k]');if(b){k=b.dataset.k;draw();$(`#labF [data-k="${k}"]`).focus()}};
 $('#labGrid').addEventListener('click',e=>{const a=e.target.closest('.lab');if(!a)return;e.preventDefault();const h=a.dataset.h,o=$('#labOpen');o.hidden=false;o.innerHTML=abs(h)?`<div class="tag"><span>Absolute href</span><span>New tab</span></div><p style="margin:0">On the site this would open <strong>${h}</strong> in a new tab. In this preview frame external sites are blocked.</p>`:`<div class="tag"><span>Relative href</span><span>View transition</span></div><p style="margin:0">On the site this would route to <strong>${h}</strong> inside the shell: lab/[slug]/page.tsx loads the entry and its component.</p>`;o.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:RM?1:400,easing:E});o.scrollIntoView({block:'nearest'})})}
 
 /* split helper */
@@ -366,7 +368,9 @@ const stage=$('#stage');let stop=()=>{};
 const FX={
  cascade:['Design engineer, building calm software.','Each letter rises 0.6em out of a blur, 18ms apart, on --ease-out-expo. Plays once, on first load only.',el=>{const b=mk();cascade(b,FX.cascade[0]);el.onclick=()=>cascade(b,FX.cascade[0])}],
  scramble:['Ajibola Akelebe','Glyphs cycle through characters, then lock in from left to right. Hover to replay. Works well on the name, the 404 code and the ⌘K title.',el=>{const b=mk();const go=()=>scramble(b,FX.scramble[0]);go();b.onmouseenter=go}],
- weight:['Move across me','Geist is a variable font, so each letter\'s weight follows the cursor\'s distance from it, from 300 to 800. It adds no layout shift, because the letters only get heavier and don\'t move.',el=>{const b=mk();b.classList.add('wt');const cs=split(b,FX.weight[0]);const mv=e=>cs.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));const w=Math.round(800-Math.min(d,240)/240*500);c.style.fontVariationSettings=`'wght' ${w}`;c.style.color=w>700?'var(--at)':''});el.addEventListener('pointermove',mv);stop=()=>el.removeEventListener('pointermove',mv)}],
+ weight:['Move across me','Geist is a variable font, so each letter\'s weight follows the cursor\'s distance from it, from 300 to 800. It adds no layout shift, because the letters only get heavier and don\'t move.',el=>{const b=mk();b.classList.add('wt');const cs=split(b,FX.weight[0]);const mv=e=>cs.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));const w=Math.round(800-Math.min(d,240)/240*500);c.style.fontVariationSettings=`'wght' ${w}`;c.style.color=w>700?'var(--at)':''});el.addEventListener('pointermove',mv);
+  const row=$('#wRow'),sl=$('#wSlide');row.hidden=false;row.style.display='flex';const set=()=>cs.forEach(c=>{c.style.fontVariationSettings=`'wght' ${sl.value}`;c.style.color=''});sl.oninput=set;
+  stop=()=>{el.removeEventListener('pointermove',mv);row.hidden=true;row.style.display='none';sl.oninput=null}}],
  swap:['I build products|interfaces|design systems|calm software','The last word slides up and out, and the next one slides in, every 2.2s. It has the same rhythm as the work slider timer. It pauses on hover and while the tab is hidden.',el=>{const [lead,...ws]=FX.swap[0].split('|');const b=mk();b.innerHTML=`${lead.replace(/ \w+$/,'')} <span style="display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em"><span id="sw1" style="display:inline-block;color:var(--at)">${ws[0]}</span></span>`;let i=0,p=false;el.onmouseenter=()=>p=true;el.onmouseleave=()=>p=false;const t=setInterval(()=>{if(p||document.hidden)return;const s=$('#sw1');s.animate([{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],{duration:RM?1:300,easing:'ease-in'}).onfinish=()=>{i=(i+1)%ws.length;s.textContent=ws[i];s.animate([{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:RM?1:500,easing:E})}},2200);stop=()=>clearInterval(t)}]
 };
 function mk(){stage.innerHTML='<div class="big" id="bigT"></div>';return $('#bigT')}
@@ -382,13 +386,13 @@ const Q={audit:'Read the audit',icons:'Saw the new icon',toy:'Flicked the 404',m
 let done=store.get('qi-quests',[]);
 function renderQ(){$('#quests').innerHTML=Object.entries(Q).map(([k,v])=>`<span class="${done.includes(k)?'done':''}">${done.includes(k)?'✓ ':''}${v}</span>`).join('');$('#qCount').textContent=done.length+' / 6';$('#meter').style.width=done.length/6*100+'%'}
 function quest(k){if(done.includes(k))return;done.push(k);store.set('qi-quests',done);renderQ();toast(Q[k],'+'+(k=='snow'?250:100)+' XP · '+done.length+' of 6')}
-function toast(t,s){const d=document.createElement('div');d.className='ach';d.innerHTML=`<span class="dot"></span><div><strong></strong><span class="xp"></span></div>`;d.querySelector('strong').textContent=t;d.querySelector('.xp').textContent=s;$('#hud').append(d);d.animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:RM?1:500,easing:E});setTimeout(()=>d.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>d.remove(),3200)}
+function toast(t,s){const d=document.createElement('div');d.className='ach';d.innerHTML=`<span class="dot"></span><div><strong></strong><span class="xp"></span></div>`;d.querySelector('strong').textContent=t;d.querySelector('.xp').textContent=s;$('#hud').append(d);d.animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:RM?1:500,easing:E});setTimeout(()=>{if(RM)d.remove();else d.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>d.remove()},3200)}
 renderQ();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&Q[e.target.id]&&quest(e.target.id)),{threshold:.35});['audit','icons','motion','holiday'].forEach(id=>io.observe($('#'+id)));
-$('#reset').onclick=()=>{done=[];store.set('qi-quests',done);renderQ()};
+$('#reset').onclick=()=>{done=[];store.set('qi-quests',done);renderQ();game.sc=0;game.won=false;$('#score').textContent='0 / 20'};
 const code=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0,typed='';
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;ki=e.key==code[ki]?ki+1:(e.key==code[0]?1:0);if(ki==code.length){ki=0;studio()}typed=(typed+e.key).slice(-4).toLowerCase();if(typed=='hire'){toast('Recruiter mode','Contact page would open next')}});
-function studio(){toast('Studio mode','The accent now cycles');let h=10;const t=setInterval(()=>{document.documentElement.style.setProperty('--accent',`hsl(${h=(h+7)%360} 100% 57%)`)},60);setTimeout(()=>{clearInterval(t);document.documentElement.style.removeProperty('--accent')},4000);cascade($('#heroT'),$('#heroT').textContent);scrollTo({top:0})}
+function studio(){toast('Studio mode','The accent now cycles');if(RM)return;let h=10;const t=setInterval(()=>{document.documentElement.style.setProperty('--accent',`hsl(${h=(h+7)%360} 100% 57%)`)},60);setTimeout(()=>{clearInterval(t);document.documentElement.style.removeProperty('--accent')},4000);cascade($('#heroT'),$('#heroT').textContent);scrollTo({top:0})}
 
 /* holiday: ambient snow */
 function flakes(cv,n,opt={}){const c=cv.getContext('2d');let W,H,ps=[];const rs=()=>{W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio};rs();const ro=new ResizeObserver(rs);ro.observe(cv);
@@ -402,11 +406,14 @@ flakes($('#snow'),70);
 let site=null;$('#xmasToggle').onclick=e=>{const on=document.body.classList.toggle('xmas');e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Turn off site-wide snow':'Turn on site-wide snow and hat';if(on){const cv=document.createElement('canvas');cv.id='siteSnow';cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35';document.body.append(cv);site=flakes(cv,50,{speed:.7})}else{site?.stop();$('#siteSnow')?.remove()}};
 
 /* catch game */
-{const box=$('#game'),cv=box.querySelector('canvas');const g=flakes(cv,26,{big:true,speed:1.1});let sc=0,won=false;
- const pop=[];
- box.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;let hit=g.ps.find(p=>Math.hypot(p.x-x,p.y-y)<28*devicePixelRatio);if(!hit)return;sc+=hit.a?3:1;hit.y=-20;hit.x=Math.random()*g.W;
-  const fx=document.createElement('span');fx.textContent=hit.a?'+3':'+1';fx.style.cssText=`position:absolute;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;font:600 15px Geist;color:${hit.a?'#FF4A26':'#F2F1EC'};pointer-events:none`;box.append(fx);fx.animate([{transform:'none',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:700,easing:E}).onfinish=()=>fx.remove();
-  $('#score').textContent=Math.min(sc,20)+' / 20';if(sc>=20&&!won){won=true;$('#score').textContent='Cleared. Winter collector unlocked.';quest('snow');burst(fwState,.5,.4)}});}
+var game={sc:0,won:false};
+{const box=$('#game'),cv=box.querySelector('canvas');const g=flakes(cv,26,{big:true,speed:1.1});
+ const catchFlake=(hit,px,py)=>{game.sc+=hit.a?3:1;hit.y=-20;hit.x=Math.random()*g.W;
+  const fx=document.createElement('span');fx.textContent=hit.a?'+3':'+1';fx.style.cssText=`position:absolute;left:${px}px;top:${py}px;font:600 15px Geist;color:${hit.a?'#FF4A26':'#F2F1EC'};pointer-events:none`;box.append(fx);
+  if(RM)setTimeout(()=>fx.remove(),700);else fx.animate([{transform:'none',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:700,easing:E}).onfinish=()=>fx.remove();
+  $('#score').textContent=Math.min(game.sc,20)+' / 20';if(game.sc>=20&&!game.won){game.won=true;$('#score').textContent='Cleared. Winter collector unlocked.';quest('snow');burst(fwState,.5,.4)}};
+ box.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*devicePixelRatio,y=(e.clientY-r.top)*devicePixelRatio;const hit=g.ps.find(p=>Math.hypot(p.x-x,p.y-y)<28*devicePixelRatio);if(hit)catchFlake(hit,e.clientX-r.left,e.clientY-r.top)});
+ box.addEventListener('keydown',e=>{if(e.key!='Enter'&&e.key!=' ')return;e.preventDefault();const H=cv.height,hit=g.ps.filter(p=>p.y>0&&p.y<H).sort((a,b)=>b.y-a.y)[0];if(hit)catchFlake(hit,hit.x/devicePixelRatio,hit.y/devicePixelRatio)});}
 
 /* countdown */
 const target=new Date(2027,0,1,0,0,0);$('#tz').textContent='Your local time';
@@ -419,7 +426,9 @@ const fwState=(()=>{const cv=$('#fw canvas'),c=cv.getContext('2d');let W,H,ps=[]
  (function f(){c.fillStyle='rgba(14,14,12,.22)';c.fillRect(0,0,W,H);ps=ps.filter(p=>p.l>0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.04*devicePixelRatio;p.vx*=.985;p.l-=.012;c.globalAlpha=Math.max(p.l,0);c.fillStyle=p.c;c.fillRect(p.x,p.y,2.4*devicePixelRatio,2.4*devicePixelRatio)}c.globalAlpha=1;requestAnimationFrame(f)})();
  return{add:(x,y)=>{const n=70;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=(Math.random()*2.5+1.5)*devicePixelRatio;ps.push({x:x*W,y:y*H,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:Math.random()<.6?'#FF4A26':'#F2F1EC'})}}}})();
 function burst(s,x,y){if(!RM)s.add(x,y)}
-$('#fw').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();burst(fwState,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);if(!rollYear.d){rollYear.d=1;rollYear();toast('Happy 2027','Preview: the year rolled early')}});
+function launch(x,y){burst(fwState,x,y);if(!rollYear.d){rollYear.d=1;rollYear();toast('Happy 2027','Preview: the year rolled early')}}
+$('#fw').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect();launch((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)});
+$('#fw').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();launch(.5,.35)}});
 
 /* gifts */
 $('#gifts').innerHTML=[['Case studies','6 shipped'],['Notes','12 written'],['Commits','1,400+ this year'],['Lab','3 experiments'],['Next','Open to 2027 roles']].map(([a,b],i)=>`<button class="gift" aria-expanded="false" id="g${i}"><span class="in">${a}<em>${b}</em></span></button>`).join('');

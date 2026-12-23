@@ -102,6 +102,20 @@ export const TRANSLATIONS = {
       title: "Not Found",
       description:
         "The page you're looking for doesn't exist. Go back home to browse the resume.",
+      seeWork: "See work",
+      toyHint: "The 0 is loose. Drag it, or press Flick.",
+      flick: "Flick the 0",
+    },
+    errorPage: {
+      status: "Something went wrong",
+      title: "This page didn’t load.",
+      body: "Reload to try again. If it keeps happening, the reference below helps me find it.",
+    },
+    update: {
+      ready: "A new version is ready.",
+      later: "Later",
+      reload: "Reload",
+      reloading: "Reloading…",
     },
     connect: {
       writeTo: "Write to me at",
@@ -268,6 +282,20 @@ export const TRANSLATIONS = {
       title: "Kò rí ìwé náà",
       description:
         "Ojú ìwé tí o ń wá kò sí. Padà sí ilé láti wo ìwé-ìtàn iṣẹ́ náà.",
+      seeWork: "Wo àwọn iṣẹ́",
+      toyHint: "Òdo náà ti tú. Fà á, tàbí tẹ Jù ú.",
+      flick: "Jù òdo náà",
+    },
+    errorPage: {
+      status: "Nǹkan kan kò lọ dáadáa",
+      title: "Ojú ìwé yìí kò ṣí.",
+      body: "Tún ojú ìwé náà gbé láti gbìyànjú lẹ́ẹ̀kan síi. Bí ó bá ń ṣẹlẹ̀ ṣáá, nọ́mbà ìtọ́kasí ìsàlẹ̀ yìí yóò ràn mí lọ́wọ́ láti rí i.",
+    },
+    update: {
+      ready: "Ẹ̀dà tuntun ti ṣe tán.",
+      later: "Nígbà míì",
+      reload: "Tún gbé e",
+      reloading: "Ó ń tún gbé e…",
     },
     connect: {
       writeTo: "Kọ̀wé sí mi ní",
